@@ -1,4 +1,4 @@
-"""精确生成 3508×4961 (297×420mm @ 300 DPI) RGB JPG 参赛成稿与四联总览图"""
+"""精确生成 3508×4961 (297×420mm @ 300 DPI) RGB JPG 参赛成稿与五联/四联总览图"""
 from pathlib import Path
 from PIL import Image
 
@@ -17,6 +17,7 @@ NAMES = [
     "04_云_智调夜宴与零碳微醺夜经济_A3",
 ]
 
+all_imgs = []
 quad = []
 for name in NAMES:
     im = Image.open(RAW / f"{name}.png").convert("RGB")
@@ -30,6 +31,7 @@ for name in NAMES:
         if dst.stat().st_size <= MAX_BYTES:
             break
     print(f"[OK] {dst.name} | q={best_q} | {dst.stat().st_size/1024/1024:.2f} MB")
+    all_imgs.append(im)
     if name.startswith(("01_", "02_", "03_", "04_")):
         quad.append(im)
 
@@ -42,3 +44,13 @@ if len(quad) == 4:
     out = DELIV / "preview_四联视觉立方体总览.jpg"
     strip.save(out, format="JPEG", quality=90, optimize=True, dpi=(150, 150))
     print(f"[OK] {out.name} | {strip.size} | {out.stat().st_size/1024/1024:.2f} MB")
+
+if len(all_imgs) == 5:
+    tw = 760
+    th = int(tw * TARGET[1] / TARGET[0])
+    strip5 = Image.new("RGB", (tw * 5 + 48, th), (2, 5, 6))
+    for i, im in enumerate(all_imgs):
+        strip5.paste(im.resize((tw, th), Image.Resampling.LANCZOS), (i * (tw + 12), 0))
+    out5 = DELIV / "preview_五联系列总览.jpg"
+    strip5.save(out5, format="JPEG", quality=90, optimize=True, dpi=(150, 150))
+    print(f"[OK] {out5.name} | {strip5.size} | {out5.stat().st_size/1024/1024:.2f} MB")

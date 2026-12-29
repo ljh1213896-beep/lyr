@@ -1,4 +1,4 @@
-// 纯前端高清导出合成器：直出预校验 300DPI A3 JPG + 实时离屏合成自定义交互视角 PNG
+// 纯前端高清导出合成器：实时离屏合成自定义风格化交互视角 PNG + 预校验 300DPI 成稿下载
 function svgToImage(svgEl, w, h) {
   return new Promise((resolve) => {
     if (!svgEl) return resolve(null);
@@ -23,7 +23,7 @@ export function triggerDownloadUrl(url, filename) {
   document.body.removeChild(a);
 }
 
-export async function exportLiveSnapshotPng({ chapter, webglCanvas, backdropHost, polarHost, leftHost, rightHost, sim }) {
+export async function exportLiveSnapshotPng({ chapter, heroImg, backdropHost, polarHost, isoHost, bubbleHost, sim }) {
   const W = 2400, H = 1350;
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
@@ -31,37 +31,42 @@ export async function exportLiveSnapshotPng({ chapter, webglCanvas, backdropHost
 
   const g = ctx.createRadialGradient(W * 0.5, H * 0.45, 80, W * 0.5, H * 0.45, W * 0.65);
   g.addColorStop(0, chapter.bgMid);
-  g.addColorStop(1, chapter.bgTop);
+  g.addColorStop(0.65, chapter.bgTop);
+  g.addColorStop(1, chapter.bgBot);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
 
-  const bgImg = await svgToImage(backdropHost?.querySelector('svg'), 1020, 1020);
-  if (bgImg) ctx.drawImage(bgImg, (W - 1020) / 2, (H - 1020) / 2 - 20, 1020, 1020);
+  const bgImg = await svgToImage(backdropHost?.querySelector('svg'), 1050, 1050);
+  if (bgImg) ctx.drawImage(bgImg, (W - 1050) / 2, (H - 1050) / 2, 1050, 1050);
 
-  if (webglCanvas && webglCanvas.width > 0) {
-    const s = Math.min((W * 0.52) / webglCanvas.width, (H * 0.78) / webglCanvas.height);
-    ctx.drawImage(webglCanvas, (W - webglCanvas.width * s) / 2, (H - webglCanvas.height * s) / 2 - 10, webglCanvas.width * s, webglCanvas.height * s);
+  if (heroImg && heroImg.complete && heroImg.naturalWidth > 0) {
+    const ih = 980;
+    const iw = (heroImg.naturalWidth / heroImg.naturalHeight) * ih;
+    ctx.save();
+    if (heroImg.style.mixBlendMode === 'screen') ctx.globalCompositeOperation = 'screen';
+    ctx.drawImage(heroImg, (W - iw) / 2, (H - ih) / 2 + 24, iw, ih);
+    ctx.restore();
   }
 
-  ctx.fillStyle = chapter.ink;
-  ctx.font = '800 58px "Microsoft YaHei UI", sans-serif';
-  ctx.textAlign = 'left';
-  ctx.fillText(chapter.title, 76, 108);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '800 56px "Microsoft YaHei UI", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(chapter.title, W / 2, 92);
   ctx.fillStyle = chapter.muted;
-  ctx.font = '400 24px "Microsoft YaHei UI", sans-serif';
-  ctx.fillText(chapter.subtitle, 76, 152);
+  ctx.font = '400 22px "Microsoft YaHei UI", sans-serif';
+  ctx.fillText(chapter.subtitle, W / 2, 134);
 
-  const pImg = await svgToImage(polarHost?.querySelector('svg'), 540, 398);
-  if (pImg) ctx.drawImage(pImg, W - 610, 64, 540, 398);
-  const lImg = await svgToImage(leftHost?.querySelector('svg'), 620, 344);
-  if (lImg) ctx.drawImage(lImg, 76, H - 398, 620, 344);
-  const rImg = await svgToImage(rightHost?.querySelector('svg'), 620, 344);
-  if (rImg) ctx.drawImage(rImg, W - 696, H - 398, 620, 344);
+  const pImg = await svgToImage(polarHost?.querySelector('svg'), 540, 362);
+  if (pImg) ctx.drawImage(pImg, W - 600, 190, 540, 362);
+  const iImg = await svgToImage(isoHost?.querySelector('svg'), 560, 204);
+  if (iImg) ctx.drawImage(iImg, 64, H - 310, 560, 204);
+  const bImg = await svgToImage(bubbleHost?.querySelector('svg'), 560, 228);
+  if (bImg) ctx.drawImage(bImg, W - 624, H - 330, 560, 228);
 
   ctx.textAlign = 'right';
   ctx.fillStyle = chapter.accent;
-  ctx.font = '600 18px "Bahnschrift", monospace';
-  ctx.fillText(`${sim.timeStr}  |  WIND ${sim.windMs} m/s  |  ${sim.ordersPerHour} orders/h  |  ETA ${sim.etaMin} min`, W - 76, H - 28);
+  ctx.font = '700 18px "Bahnschrift", monospace';
+  ctx.fillText(`${sim.timeStr}  |  WIND ${sim.windMs} m/s  |  ${sim.ordersPerHour} orders/h  |  ETA ${sim.etaMin} min`, W - 64, H - 32);
 
   c.toBlob((blob) => {
     if (!blob) return;

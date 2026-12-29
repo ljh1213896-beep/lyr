@@ -1,41 +1,38 @@
-// 《瓶步青云》V4 A类典藏版双模主控制器
+// 《瓶步青云》V5 旗舰定稿版主控制器
 import { CHAPTERS, PROJECT_META, computeSimState } from './data.js';
-import { createIsometricCubeEngine } from './isometric_cubes.js';
-import { renderBlueprintBackdrop, renderPolarChart, renderChapterCharts } from './charts.js';
+import {
+  renderBlueprintBackdrop,
+  renderSpectrumBars,
+  renderPolarChart,
+  renderIsoAndRings,
+  renderBubbleWave
+} from './charts.js';
+import { createAmbientOverlay, createDrone3DStage } from './hero_engine.js';
 import { exportLiveSnapshotPng, triggerDownloadUrl } from './exporter.js';
 
-const NS = 'http://www.w3.org/2000/svg';
 const params = new URLSearchParams(location.search);
 const exportMode = params.get('export') === '1';
-const initialMode = params.get('mode') === 'print' ? 'print' : params.get('mode') === 'quad' ? 'quad' : 'live';
+const modeParam = params.get('mode');
+const initialMode = ['live', 'print', 'quad', '3d'].includes(modeParam) ? modeParam : 'live';
 const initialPoster = params.get('poster') !== null ? Math.max(0, Math.min(4, parseInt(params.get('poster'), 10) || 0)) : 1;
 
 if (exportMode) document.body.classList.add('export-mode');
 
 let currentMode = initialMode;
 let currentId = initialPoster;
+let currentAltIdx = 0;
 let simHour = 19.5;
 let simWind = 6.8;
 let selectedHotspot = null;
 let tourTimer = null;
 
-let liveEngine = null;
-let printEngine = null;
 const tooltip = document.getElementById('tooltip');
-
-function bindTooltips(root) {
-  root.querySelectorAll('[data-tip]').forEach((node) => {
-    node.addEventListener('pointerenter', () => {
-      tooltip.textContent = node.getAttribute('data-tip');
-      tooltip.classList.add('visible');
-    });
-    node.addEventListener('pointermove', (e) => {
-      tooltip.style.left = `${Math.min(window.innerWidth - 260, e.clientX)}px`;
-      tooltip.style.top = `${Math.max(54, e.clientY - 38)}px`;
-    });
-    node.addEventListener('pointerleave', () => tooltip.classList.remove('visible'));
-  });
-}
+const ambient = createAmbientOverlay(
+  document.getElementById('live-ambient-canvas'),
+  () => CHAPTERS[currentId],
+  () => computeSimState(simHour, simWind)
+);
+const drone3D = createDrone3DStage(document.getElementById('stage-3d-viewport'));
 
 function applyTheme(ch) {
   const s = document.documentElement.style;
@@ -44,8 +41,23 @@ function applyTheme(ch) {
   s.setProperty('--bg-bot', ch.bgBot);
   s.setProperty('--accent', ch.accent);
   s.setProperty('--secondary', ch.secondary);
+  s.setProperty('--tertiary', ch.tertiary || ch.secondary);
   s.setProperty('--muted', ch.muted);
   s.setProperty('--ink', ch.ink);
+}
+
+function bindTooltips(root) {
+  root.querySelectorAll('[data-tip]').forEach((node) => {
+    node.addEventListener('pointerenter', () => {
+      tooltip.textContent = node.getAttribute('data-tip');
+      tooltip.classList.add('visible');
+    });
+    node.addEventListener('pointermove', (e) => {
+      tooltip.style.left = `${Math.min(window.innerWidth - 260, e.clientX + 12)}px`;
+      tooltip.style.top = `${Math.max(54, e.clientY - 36)}px`;
+    });
+    node.addEventListener('pointerleave', () => tooltip.classList.remove('visible'));
+  });
 }
 
 function selectHotspot(hsId) {
@@ -58,55 +70,94 @@ function selectHotspot(hsId) {
       detail.textContent = `${hs.label} — ${hs.desc}`;
       detail.classList.add('show');
     }
-    liveEngine?.focusHotspot(selectedHotspot);
   } else {
     detail.classList.remove('show');
-    liveEngine?.resetCamera();
   }
-  document.querySelectorAll('.hs-chip').forEach((b) => b.classList.toggle('active', b.dataset.hs === selectedHotspot));
+  document.querySelectorAll('.hs-chip, .hs-pin').forEach((b) => b.classList.toggle('active', b.dataset.hs === selectedHotspot));
 }
 
 function updateLiveSim() {
   const ch = CHAPTERS[currentId];
   const sim = computeSimState(simHour, simWind);
-  liveEngine?.setSimState(sim);
   document.getElementById('sim-hour-val').textContent = sim.timeStr;
   document.getElementById('sim-wind-val').textContent = `${sim.windMs}m/s`;
   document.getElementById('sim-orders-live').textContent = `${sim.ordersPerHour.toLocaleString()} 单/h`;
   document.getElementById('sim-eta-live').textContent = `${sim.etaMin} min`;
   document.getElementById('sim-temp-live').textContent = `${sim.tempC}°C`;
+  renderSpectrumBars(document.getElementById('live-spec-host'), ch, sim);
   renderPolarChart(document.getElementById('live-polar-host'), ch, sim);
   bindTooltips(document.getElementById('live-shell'));
 }
 
+function applyHeroSource(ch, idx) {
+  const altList = ch.heroAlt || [];
+  const chosen = altList[idx] || { src: ch.heroImg, blend: ch.heroBlend };
+  if (chosen.src === '__3D_DRONE__') {
+    setMode('3d');
+    return;
+  }
+  const img = document.getElementById('live-hero-img');
+  img.style.mixBlendMode = chosen.blend || 'normal';
+  img.classList.toggle('mode-normal', (chosen.blend || 'normal') === 'normal');
+  img.src = chosen.src;
+  document.querySelectorAll('.alt-pill').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+
 function renderLive(ch) {
   applyTheme(ch);
+  currentAltIdx = 0;
+  selectedHotspot = null;
+  document.getElementById('live-hs-detail').classList.remove('show');
   const sim = computeSimState(simHour, simWind);
-  document.getElementById('live-en').textContent = `${PROJECT_META.competitionTag} · ${ch.enLabel}`;
+
+  document.getElementById('live-lh').textContent = ch.leftHeading;
+  document.getElementById('live-le').textContent = ch.leftEn;
   document.getElementById('live-title').textContent = ch.title;
   document.getElementById('live-sub').textContent = ch.subtitle;
-  document.getElementById('live-kpis').innerHTML = ch.kpis.map((k) => `<div class="lh-kpi"><b>${k.v}</b><em>${k.u}</em><span>${k.l}</span></div>`).join('');
-  document.getElementById('live-lead').textContent = ch.lead;
+  document.getElementById('live-rh').textContent = ch.rightHeading;
+  document.getElementById('live-re').textContent = ch.rightEn;
+
   document.getElementById('live-stories').innerHTML = ch.stories.map((st, i) => `
-    <div class="ed-story" data-idx="${i}">
-      <div class="ed-story-h"><span>${st.n}</span>${st.head}</div>
-      <div class="ed-story-b">${st.body}</div>
+    <div class="glow-card" data-idx="${i}">
+      <div class="glow-card-h">${st.n}. ${st.head}</div>
+      <div class="glow-card-b">${st.body}</div>
     </div>`).join('');
-  document.querySelectorAll('#live-stories .ed-story').forEach((el) => {
-    el.addEventListener('click', () => selectHotspot(ch.hotspots[Number(el.dataset.idx)]?.id || ch.hotspots[0].id));
+  document.querySelectorAll('#live-stories .glow-card').forEach((el) => {
+    el.addEventListener('click', () => {
+      const hs = ch.hotspots[Number(el.dataset.idx)] || ch.hotspots[0];
+      if (hs) selectHotspot(hs.id);
+    });
   });
 
-  document.getElementById('live-lc-title').innerHTML = `${ch.leftChartTitle}<small>FIG.${ch.code}A</small>`;
-  document.getElementById('live-rc-title').innerHTML = `${ch.rightChartTitle}<small>FIG.${ch.code}B</small>`;
-  document.getElementById('live-polar-title').innerHTML = `${ch.polarTitle}<small>21-TOOTH</small>`;
-
   renderBlueprintBackdrop(document.getElementById('live-blueprint'), ch);
+  renderSpectrumBars(document.getElementById('live-spec-host'), ch, sim);
+  renderIsoAndRings(document.getElementById('live-iso-host'), ch);
   renderPolarChart(document.getElementById('live-polar-host'), ch, sim);
-  renderChapterCharts(document.getElementById('live-lc-svg'), document.getElementById('live-rc-svg'), ch);
+  document.getElementById('live-bubble-title').textContent = ch.bubbleTitle;
+  renderBubbleWave(document.getElementById('live-bubble-host'), ch);
 
-  document.getElementById('live-seal').textContent = ch.sealChar;
-  document.getElementById('live-foot-en').textContent = PROJECT_META.footerEn;
-  document.getElementById('live-foot-disc').textContent = PROJECT_META.disclaimer;
+  // 风格化主视觉 + 切换胶囊
+  const altHost = document.getElementById('live-alt-switcher');
+  if (ch.heroAlt && ch.heroAlt.length > 1) {
+    altHost.style.display = 'flex';
+    altHost.innerHTML = ch.heroAlt.map((a, i) => `<button class="alt-pill ${i === 0 ? 'active' : ''}" data-alt="${i}">${a.label}</button>`).join('');
+    altHost.querySelectorAll('.alt-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.alt);
+        currentAltIdx = idx;
+        applyHeroSource(ch, idx);
+      });
+    });
+  } else {
+    altHost.style.display = 'none';
+  }
+  applyHeroSource(ch, 0);
+
+  // 交互热点圆点 + 底部按钮
+  const pins = document.getElementById('live-pins');
+  pins.innerHTML = ch.hotspots.map((h) => `
+    <button class="hs-pin" data-hs="${h.id}" style="left:${h.x}%;top:${h.y}%;" data-tip="${h.label}"></button>`).join('');
+  pins.querySelectorAll('.hs-pin').forEach((p) => p.addEventListener('click', () => selectHotspot(p.dataset.hs)));
 
   const hud = document.getElementById('live-hotspot-hud');
   hud.innerHTML = ch.hotspots.map((h) => `<button class="hs-chip" data-hs="${h.id}">${h.label}</button>`).join('') +
@@ -116,209 +167,229 @@ function renderLive(ch) {
       if (btn.dataset.hs === '__reset') {
         selectedHotspot = null;
         document.getElementById('live-hs-detail').classList.remove('show');
-        liveEngine?.resetCamera();
         hud.querySelectorAll('.hs-chip').forEach((b) => b.classList.remove('active'));
-      } else selectHotspot(btn.dataset.hs);
+        pins.querySelectorAll('.hs-pin').forEach((b) => b.classList.remove('active'));
+      } else {
+        selectHotspot(btn.dataset.hs);
+      }
     });
   });
-  document.getElementById('live-hs-detail').classList.remove('show');
-  selectedHotspot = null;
-  bindTooltips(document.getElementById('live-shell'));
 
-  if (!liveEngine) {
-    liveEngine = createIsometricCubeEngine(document.getElementById('live-cube-layer'));
-    liveEngine.setOnHotspotPick((id) => selectHotspot(id));
-  }
-  liveEngine.setSimState(sim);
-  liveEngine.setChapter(ch, { isPrintMode: false });
-  liveEngine.start();
+  document.getElementById('live-seal').textContent = ch.sealChar;
+  document.getElementById('live-foot-en').textContent = PROJECT_META.footerEn;
+  document.getElementById('live-foot-disc').textContent = PROJECT_META.disclaimer;
+  document.getElementById('live-kpis').innerHTML = ch.kpis.map((k) => `<div class="lf-kpi"><b>${k.v}</b><span>${k.l}</span></div>`).join('');
+
+  ambient.resize();
+  bindTooltips(document.getElementById('live-shell'));
 }
 
-function renderA3Callouts(ch) {
+// A3 竖版高密度海报渲染
+function renderCallouts(ch) {
   const svg = document.getElementById('a3-callout-svg');
   const cards = document.getElementById('a3-callout-cards');
-  svg.innerHTML = '';
-  cards.innerHTML = '';
-  if (!printEngine || !ch.callouts) return;
+  svg.innerHTML = ''; cards.innerHTML = '';
+  const W = 810, H = 1380;
+  (ch.callouts || []).forEach((co) => {
+    const ax = (co.ax / 100) * W;
+    const ay = (co.ay / 100) * H;
+    const isLeft = co.lx < 50;
+    const lx = isLeft ? -16 : W - 194;
+    const ly = (co.ly / 100) * H;
+    const elbowX = isLeft ? lx + 206 : lx - 4;
+    const midX = isLeft ? elbowX + 24 : elbowX - 24;
 
-  const stageW = 1602, stageH = 1126;
-  const cubeW = 1340, cubeXOff = (stageW - cubeW) / 2;
+    const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    poly.setAttribute('points', `${ax.toFixed(1)},${ay.toFixed(1)} ${midX.toFixed(1)},${(ly + 24).toFixed(1)} ${elbowX.toFixed(1)},${(ly + 24).toFixed(1)}`);
+    poly.setAttribute('fill', 'none');
+    poly.setAttribute('stroke', ch.accent);
+    poly.setAttribute('stroke-opacity', '0.78');
+    poly.setAttribute('stroke-width', '1.4');
+    svg.appendChild(poly);
 
-  ch.callouts.forEach((c) => {
-    const p = printEngine.projectToPx(c.anchor);
-    const px = cubeXOff + p.x;
-    const py = p.y;
-    const cardW = 298;
-    const lx = (c.x / 100) * stageW;
-    const ly = ((c.y - 26) / 48) * stageH;
-    const clampedY = Math.max(40, Math.min(stageH - 120, ly));
-
-    const box = document.createElement('div');
-    box.className = `a3-co ${c.align === 'right' ? 'right' : ''}`;
-    box.style.left = `${lx.toFixed(1)}px`;
-    box.style.top = `${clampedY.toFixed(1)}px`;
-    box.innerHTML = `<div class="a3-co-tag">${c.tag}</div><div class="a3-co-t">${c.title}</div><div class="a3-co-d">${c.desc}</div>`;
-    cards.appendChild(box);
-
-    const ex = c.align === 'right' ? lx : lx + cardW;
-    const ey = clampedY + 26;
-    const midX = c.align === 'right' ? Math.min(ex - 28, px + 44) : Math.max(ex + 28, px - 44);
-    const line = document.createElementNS(NS, 'polyline');
-    line.setAttribute('points', `${ex.toFixed(1)},${ey.toFixed(1)} ${midX.toFixed(1)},${ey.toFixed(1)} ${px.toFixed(1)},${py.toFixed(1)}`);
-    line.setAttribute('fill', 'none');
-    line.setAttribute('stroke', ch.accent);
-    line.setAttribute('stroke-opacity', '0.68');
-    line.setAttribute('stroke-width', '1.3');
-    svg.appendChild(line);
-
-    const dot = document.createElementNS(NS, 'circle');
-    dot.setAttribute('cx', px.toFixed(1));
-    dot.setAttribute('cy', py.toFixed(1));
-    dot.setAttribute('r', '4.2');
-    dot.setAttribute('fill', ch.ink);
-    dot.setAttribute('stroke', ch.accent);
+    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    dot.setAttribute('cx', ax.toFixed(1));
+    dot.setAttribute('cy', ay.toFixed(1));
+    dot.setAttribute('r', '5.5');
+    dot.setAttribute('fill', ch.secondary);
+    dot.setAttribute('stroke', '#05080A');
     dot.setAttribute('stroke-width', '1.8');
     svg.appendChild(dot);
+
+    const card = document.createElement('div');
+    card.className = 'a3-co-card';
+    card.style.left = `${(lx / W) * 100}%`;
+    card.style.top = `${co.ly}%`;
+    card.innerHTML = `<div class="a3-co-tag">${co.tag}</div><div class="a3-co-title">${co.title}</div><div class="a3-co-desc">${co.desc}</div>`;
+    cards.appendChild(card);
   });
 }
 
-function applyA3Scale() {
-  if (exportMode) return;
-  const sc = document.getElementById('a3-scaler');
-  const s = Math.min((window.innerWidth - 40) / 1754, (window.innerHeight - 82) / 2480, 1);
-  sc.style.width = '1754px';
-  sc.style.height = '2480px';
-  sc.style.transform = `scale(${s.toFixed(4)})`;
+function scaleA3() {
+  const scaler = document.getElementById('a3-scaler');
+  if (exportMode) {
+    scaler.style.transform = 'scale(1)';
+    return;
+  }
+  const availW = window.innerWidth - 40;
+  const availH = window.innerHeight - 66;
+  const s = Math.min(availW / 1754, availH / 2480, 1);
+  scaler.style.transform = `scale(${s.toFixed(4)})`;
 }
 
 async function renderPrint(ch) {
   window.__POSTER_READY__ = false;
   applyTheme(ch);
+  const sim = computeSimState(19.5, 6.8);
 
-  document.getElementById('a3-h-meta').textContent = `${PROJECT_META.competitionTag}  ·  ${ch.enLabel}`;
-  document.getElementById('a3-h-title').textContent = ch.title;
-  document.getElementById('a3-h-sub').textContent = ch.subtitle;
-  document.getElementById('a3-h-lead').textContent = ch.lead;
-  document.getElementById('a3-h-kpis').innerHTML = ch.kpis.map((k) => `<div class="a3-kpi"><b>${k.v}</b><em>${k.u}</em><span>${k.l}</span></div>`).join('');
-  document.getElementById('a3-polar-title').textContent = ch.polarTitle;
-  document.getElementById('a3-polar-sub').textContent = ch.polarSub;
+  document.getElementById('a3-lh').textContent = ch.leftHeading;
+  document.getElementById('a3-le').textContent = ch.leftEn;
+  document.getElementById('a3-kicker').textContent = `${PROJECT_META.competitionTag} · ${ch.code} / 04`;
+  document.getElementById('a3-title').textContent = ch.title;
+  document.getElementById('a3-sub').textContent = ch.subtitle;
+  document.getElementById('a3-rh').textContent = ch.rightHeading;
+  document.getElementById('a3-re').textContent = ch.rightEn;
+  document.getElementById('a3-lead').textContent = ch.lead;
 
   document.getElementById('a3-stories').innerHTML = ch.stories.map((st) => `
-    <div class="a3-st"><div class="a3-st-n">${st.n}</div><div><div class="a3-st-h">${st.head}</div><div class="a3-st-b">${st.body}</div></div></div>`).join('');
+    <div class="glow-card">
+      <div class="glow-card-h">${st.n}. ${st.head}</div>
+      <div class="glow-card-b">${st.body}</div>
+    </div>`).join('');
 
-  document.getElementById('a3-lc-title').textContent = ch.leftChartTitle;
-  document.getElementById('a3-lc-sub').textContent = ch.leftChartSub;
-  document.getElementById('a3-lc-idx').textContent = `FIG.${ch.code}A`;
-  document.getElementById('a3-rc-title').textContent = ch.rightChartTitle;
-  document.getElementById('a3-rc-sub').textContent = ch.rightChartSub;
-  document.getElementById('a3-rc-idx').textContent = `FIG.${ch.code}B`;
+  document.getElementById('a3-kpis').innerHTML = ch.kpis.map((k) => `
+    <div class="a3-kpi-item"><b>${k.v}</b><span>${k.l}</span></div>`).join('');
+
+  renderBlueprintBackdrop(document.getElementById('a3-blueprint'), ch);
+  renderSpectrumBars(document.getElementById('a3-spec-host'), ch, sim);
+  renderPolarChart(document.getElementById('a3-polar-host'), ch, sim);
+
+  document.getElementById('a3-iso-title').textContent = '结构载荷 / 效能对比与辐射圈层';
+  document.getElementById('a3-iso-idx').textContent = `FIG.${ch.code}A`;
+  renderIsoAndRings(document.getElementById('a3-iso-host'), ch);
+
+  document.getElementById('a3-bub-title').textContent = ch.bubbleTitle;
+  document.getElementById('a3-bub-idx').textContent = `FIG.${ch.code}B`;
+  renderBubbleWave(document.getElementById('a3-bub-host'), ch);
 
   document.getElementById('a3-seal').textContent = ch.sealChar;
   document.getElementById('a3-f-en').textContent = PROJECT_META.footerEn;
   document.getElementById('a3-f-disc').textContent = `${PROJECT_META.disclaimer} · ${PROJECT_META.regulation}`;
-  document.getElementById('a3-seq').innerHTML = CHAPTERS.map((c) => `<span class="${c.id === ch.id ? 'on' : ''}">${c.sealChar}</span>`).join('');
+  document.getElementById('a3-seq').innerHTML = CHAPTERS.map((c) => `<span class="${c.id === ch.id ? 'cur' : ''}">${c.code} ${c.sealChar}</span>`).join('');
 
-  renderBlueprintBackdrop(document.getElementById('a3-blueprint'), ch);
-  renderPolarChart(document.getElementById('a3-polar-svg'), ch, null);
-  renderChapterCharts(document.getElementById('a3-lc-svg'), document.getElementById('a3-rc-svg'), ch);
-
-  if (!printEngine) {
-    printEngine = createIsometricCubeEngine(document.getElementById('a3-cube-layer'));
-    printEngine.setOnCameraUpdate(() => renderA3Callouts(CHAPTERS[currentId]));
-  }
-  printEngine.stop();
-  printEngine.setChapter(ch, { isPrintMode: true, width: 1340, height: 1126 });
-  renderA3Callouts(ch);
-  if (!exportMode) printEngine.start();
-
-  if (document.fonts?.ready) await document.fonts.ready;
-  printEngine.renderStatic(0.8);
-  renderA3Callouts(ch);
-  applyA3Scale();
+  const img = document.getElementById('a3-hero-img');
+  img.style.mixBlendMode = ch.heroBlend || 'normal';
+  const loadPromise = new Promise((resolve) => {
+    img.onload = resolve;
+    img.onerror = resolve;
+    img.src = ch.heroImg;
+    if (img.complete && img.naturalWidth > 0) resolve();
+  });
+  await loadPromise;
+  renderCallouts(ch);
+  scaleA3();
   window.__POSTER_READY__ = true;
 }
 
-function layoutQuad() {
-  const qs = document.getElementById('quad-stage');
-  const s = Math.min((window.innerWidth - 64) / (1754 * 4), (window.innerHeight - 86) / 2480);
-  qs.querySelectorAll('.quad-tile').forEach((tile) => {
-    tile.style.width = `${Math.floor(1754 * s)}px`;
-    tile.style.height = `${Math.floor(2480 * s)}px`;
-    tile.querySelector('iframe').style.transform = `scale(${s.toFixed(4)})`;
+function renderQuad() {
+  const host = document.getElementById('quad-stage');
+  host.innerHTML = CHAPTERS.map((ch) => `
+    <div class="quad-card" data-open="${ch.id}">
+      <img src="./deliverables/${ch.fileStem}.jpg?v=5" alt="${ch.title}" onerror="this.src='${ch.heroImg}'" />
+      <div class="quad-cap">${ch.title}</div>
+    </div>`).join('');
+  host.querySelectorAll('.quad-card').forEach((card) => {
+    card.addEventListener('click', () => {
+      currentId = Number(card.dataset.open);
+      setMode('print');
+    });
   });
 }
 
-function renderQuad() {
-  const qs = document.getElementById('quad-stage');
-  if (!qs.children.length) {
-    [1, 2, 3, 4].forEach((id) => {
-      const tile = document.createElement('div');
-      tile.className = 'quad-tile';
-      const iframe = document.createElement('iframe');
-      iframe.src = `./index.html?mode=print&poster=${id}&export=1`;
-      tile.appendChild(iframe);
-      qs.appendChild(tile);
-    });
-  }
-  layoutQuad();
+function syncNav() {
+  document.querySelectorAll('[data-mode-btn]').forEach((b) => b.classList.toggle('active', b.dataset.modeBtn === currentMode));
+  document.querySelectorAll('[data-ch-btn]').forEach((b) => b.classList.toggle('active', Number(b.dataset.chBtn) === currentId));
 }
 
-function switchView(mode, id = currentId) {
+function setMode(mode) {
   currentMode = mode;
-  currentId = id;
-  document.body.classList.remove('mode-live', 'mode-print', 'mode-quad');
+  document.body.classList.remove('mode-live', 'mode-print', 'mode-quad', 'mode-3d');
   document.body.classList.add(`mode-${mode}`);
-  document.querySelectorAll('[data-mode-btn]').forEach((b) => b.classList.toggle('active', b.dataset.modeBtn === mode));
-  document.querySelectorAll('[data-ch-btn]').forEach((b) => b.classList.toggle('active', Number(b.dataset.chBtn) === id));
-
-  const ch = CHAPTERS[id];
-  if (mode === 'live') { printEngine?.stop(); renderLive(ch); }
-  else if (mode === 'print') { liveEngine?.stop(); renderPrint(ch); }
-  else { liveEngine?.stop(); printEngine?.stop(); renderQuad(); }
+  ambient.setPaused(mode !== 'live');
+  drone3D.setActive(mode === '3d', CHAPTERS[currentId]);
+  syncNav();
+  if (mode === 'live') renderLive(CHAPTERS[currentId]);
+  else if (mode === 'print') renderPrint(CHAPTERS[currentId]);
+  else if (mode === 'quad') renderQuad();
 }
 
-document.querySelectorAll('[data-mode-btn]').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.modeBtn, currentId)));
-document.querySelectorAll('[data-ch-btn]').forEach((b) => b.addEventListener('click', () => switchView(currentMode === 'quad' ? 'live' : currentMode, Number(b.dataset.chBtn))));
+function setChapter(id) {
+  currentId = id;
+  syncNav();
+  if (currentMode === 'live') renderLive(CHAPTERS[id]);
+  else if (currentMode === 'print') renderPrint(CHAPTERS[id]);
+  else if (currentMode === '3d') drone3D.setActive(true, CHAPTERS[id]);
+  else setMode('live');
+}
 
-document.getElementById('btn-tour').addEventListener('click', () => {
-  const btn = document.getElementById('btn-tour');
-  if (tourTimer) { clearInterval(tourTimer); tourTimer = null; btn.classList.remove('touring'); btn.textContent = '▶ 自动导览'; return; }
-  if (currentMode !== 'live') switchView('live', 0);
-  btn.classList.add('touring'); btn.textContent = '⏸ 停止导览';
-  let i = 0;
-  const seq = [[0, null], [0, 'h0'], [1, null], [1, 'b0'], [2, null], [2, 's1'], [3, null], [3, 'q1'], [4, null], [4, 'y0']];
-  tourTimer = setInterval(() => {
-    const [cid, hsid] = seq[i++ % seq.length];
-    if (cid !== currentId) switchView('live', cid);
-    else if (hsid) selectHotspot(hsid);
-    else { selectedHotspot = null; document.getElementById('live-hs-detail').classList.remove('show'); liveEngine?.resetCamera(); }
-  }, 3200);
+// 绑定鼠标微视差
+const centerEl = document.getElementById('live-center');
+centerEl.addEventListener('pointermove', (e) => {
+  if (currentMode !== 'live') return;
+  const r = centerEl.getBoundingClientRect();
+  const dx = ((e.clientX - r.left) / r.width - 0.5) * 14;
+  const dy = ((e.clientY - r.top) / r.height - 0.5) * 10;
+  document.getElementById('live-hero-frame').style.transform = `perspective(1200px) rotateY(${dx * 0.45}deg) rotateX(${-dy * 0.45}deg) translate(${dx * 0.4}px, ${dy * 0.4}px)`;
+});
+centerEl.addEventListener('pointerleave', () => {
+  document.getElementById('live-hero-frame').style.transform = '';
+});
+
+// 顶栏与滑块事件
+document.querySelectorAll('[data-mode-btn]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.modeBtn)));
+document.querySelectorAll('[data-ch-btn]').forEach((b) => b.addEventListener('click', () => setChapter(Number(b.dataset.chBtn))));
+
+document.getElementById('sim-hour').addEventListener('input', (e) => { simHour = parseFloat(e.target.value); updateLiveSim(); });
+document.getElementById('sim-wind').addEventListener('input', (e) => { simWind = parseFloat(e.target.value); updateLiveSim(); });
+document.getElementById('btn-3d-reset').addEventListener('click', () => drone3D.reset());
+
+document.getElementById('btn-tour').addEventListener('click', (e) => {
+  if (tourTimer) {
+    clearInterval(tourTimer); tourTimer = null;
+    e.currentTarget.textContent = '▶ 自动导览';
+    e.currentTarget.classList.remove('warn');
+  } else {
+    if (currentMode === 'quad' || currentMode === '3d') setMode('live');
+    e.currentTarget.textContent = '⏸ 停止导览';
+    e.currentTarget.classList.add('warn');
+    tourTimer = setInterval(() => setChapter((currentId + 1) % CHAPTERS.length), 4600);
+  }
 });
 
 document.getElementById('btn-dl-master').addEventListener('click', () => {
   const ch = CHAPTERS[currentId];
   triggerDownloadUrl(`./deliverables/${ch.fileStem}.jpg`, `${ch.fileStem}.jpg`);
 });
+
 document.getElementById('btn-dl-snap').addEventListener('click', () => {
   const ch = CHAPTERS[currentId];
-  if (currentMode !== 'live') return triggerDownloadUrl(`./deliverables/${ch.fileStem}.jpg`, `${ch.fileStem}.jpg`);
   exportLiveSnapshotPng({
     chapter: ch,
-    webglCanvas: liveEngine?.getCanvas(),
+    heroImg: document.getElementById('live-hero-img'),
     backdropHost: document.getElementById('live-blueprint'),
     polarHost: document.getElementById('live-polar-host'),
-    leftHost: document.getElementById('live-lc-svg'),
-    rightHost: document.getElementById('live-rc-svg'),
+    isoHost: document.getElementById('live-iso-host'),
+    bubbleHost: document.getElementById('live-bubble-host'),
     sim: computeSimState(simHour, simWind)
   });
 });
 
-document.getElementById('sim-hour').addEventListener('input', (e) => { simHour = parseFloat(e.target.value); updateLiveSim(); });
-document.getElementById('sim-wind').addEventListener('input', (e) => { simWind = parseFloat(e.target.value); updateLiveSim(); });
 window.addEventListener('resize', () => {
-  if (currentMode === 'live') liveEngine?.resize();
-  else if (currentMode === 'print') applyA3Scale();
-  else layoutQuad();
+  ambient.resize();
+  drone3D.resize();
+  if (currentMode === 'print') scaleA3();
 });
 
-switchView(initialMode, initialPoster);
+// 初始启动
+setMode(currentMode);
+if (currentMode === 'live') updateLiveSim();

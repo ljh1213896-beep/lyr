@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>" />
-  <title>瓶步青云 — 青岛金沙滩啤酒低空智慧物流数字孪生图谱</title>
+  <title>瓶步青云 — 青岛金沙滩啤酒低空智慧物流的视觉图谱</title>
   <link rel="stylesheet" href="./src/styles.css" />
   <script type="importmap">
     {
@@ -20,7 +20,8 @@
     <span class="tb-brand">瓶步青云</span>
     <button class="tb-btn" data-mode-btn="live">✦ 动态展厅</button>
     <button class="tb-btn" data-mode-btn="print">▣ A3 展板</button>
-    <button class="tb-btn" data-mode-btn="quad">▥ 四联总览</button>
+    <button class="tb-btn" data-mode-btn="quad">▥ 五联总览</button>
+    <button class="tb-btn" data-mode-btn="3d">⬡ 3D 检视</button>
     <span class="tb-sep"></span>
     <button class="tb-btn" data-ch-btn="0">00 总</button>
     <button class="tb-btn" data-ch-btn="1">01 瓶</button>
@@ -33,55 +34,68 @@
     <button class="tb-btn" id="btn-dl-master">⬇ 300DPI 成稿</button>
   </nav>
 
-  <!-- 模式 A：16:9 编辑风动态交互展厅 -->
+  <!-- 模式 A：16:9 动态交互展厅（还原 V2 高饱和宝石发光布局 + 无汉字风格化主视觉） -->
   <main class="live-shell" id="live-shell">
     <header class="live-head">
-      <div>
-        <div class="lh-en" id="live-en"></div>
-        <h1 class="lh-title" id="live-title"></h1>
-        <div class="lh-sub" id="live-sub"></div>
+      <div class="sec-head">
+        <div class="sec-bar"></div>
+        <div><b id="live-lh"></b><span id="live-le"></span></div>
       </div>
-      <div class="lh-kpis" id="live-kpis"></div>
+      <div class="live-center-title">
+        <h1 class="live-title" id="live-title"></h1>
+        <div class="live-sub-row"><span class="live-sub" id="live-sub"></span></div>
+      </div>
+      <div class="sec-head right">
+        <div><b id="live-rh"></b><span id="live-re"></span></div>
+        <div class="sec-bar"></div>
+      </div>
     </header>
 
     <section class="live-body">
+      <!-- 左翼：频谱 + 三张发光叙事卡 + 等轴测柱与嵌套环 -->
       <aside class="live-col-l">
-        <p class="live-lead" id="live-lead"></p>
-        <div class="live-stories" id="live-stories"></div>
-        <div class="ed-chart-box" style="flex:1; max-height:46%;">
-          <div class="ed-chart-lbl" id="live-lc-title"></div>
-          <div class="ed-chart-svg" id="live-lc-svg"></div>
+        <div class="spec-wrap">
+          <div id="live-spec-host"></div>
+          <div class="spec-cap">REAL-TIME TELEMETRY SPECTRUM · 实时低空遥测频谱</div>
         </div>
+        <div class="live-stories" id="live-stories"></div>
+        <div class="live-iso-box" id="live-iso-host"></div>
       </aside>
 
-      <div class="live-center">
+      <!-- 中央：轨道蓝图 + 无痕风格化插画 + 实时粒子流光 + 热点交互 -->
+      <div class="live-center" id="live-center">
         <div class="blueprint-layer" id="live-blueprint"></div>
+        <div class="alt-switcher" id="live-alt-switcher"></div>
         <div class="hs-detail" id="live-hs-detail"></div>
-        <div class="cube-layer" id="live-cube-layer"></div>
+        <div class="hero-frame" id="live-hero-frame">
+          <img class="hero-art" id="live-hero-img" alt="风格化主视觉" />
+          <canvas class="ambient-canvas" id="live-ambient-canvas"></canvas>
+          <div id="live-pins"></div>
+        </div>
         <div class="hotspot-hud" id="live-hotspot-hud"></div>
       </div>
 
+      <!-- 右翼：21齿皇冠极坐标罗盘 + 发光粒子波峰泡谱 -->
       <aside class="live-col-r">
-        <div class="ed-chart-box" style="flex:1; max-height:48%;">
-          <div class="ed-chart-lbl" id="live-polar-title"></div>
-          <div class="ed-chart-svg" id="live-polar-host"></div>
+        <div class="live-polar-box">
+          <div id="live-polar-host" style="width:100%;"></div>
         </div>
-        <div class="ed-chart-box" style="flex:1; max-height:48%;">
-          <div class="ed-chart-lbl" id="live-rc-title"></div>
-          <div class="ed-chart-svg" id="live-rc-svg"></div>
+        <div class="live-bubble-box">
+          <div class="mini-chart-title" id="live-bubble-title"></div>
+          <div id="live-bubble-host" style="width:100%;"></div>
         </div>
       </aside>
     </section>
 
     <footer class="live-foot">
-      <div class="lf-l">
+      <div class="lf-left">
         <div class="seal-mark" id="live-seal"></div>
         <div>
           <div class="lf-en" id="live-foot-en"></div>
-          <div id="live-foot-disc"></div>
+          <div class="lf-disc" id="live-foot-disc"></div>
         </div>
       </div>
-      <span>A3 · 297×420mm · 300 DPI</span>
+      <div class="lf-kpis" id="live-kpis"></div>
     </footer>
   </main>
 
@@ -93,47 +107,54 @@
     <span>酒温 <b class="sim-val" id="sim-temp-live">2.4°C</b></span>
   </div>
 
-  <!-- 模式 B：竖版 A3 瑞士典藏编辑风海报 -->
+  <!-- 模式 B：竖版 A3 印刷成稿 -->
   <section class="print-stage">
     <div class="a3-scaler" id="a3-scaler">
       <article class="a3-canvas">
-        <header class="a3-header">
-          <div>
-            <div class="a3-h-meta" id="a3-h-meta"></div>
-            <h1 class="a3-h-title" id="a3-h-title"></h1>
-            <div class="a3-h-sub" id="a3-h-sub"></div>
-            <p class="a3-h-lead" id="a3-h-lead"></p>
-            <div class="a3-h-kpis" id="a3-h-kpis"></div>
+        <header class="a3-top">
+          <div class="sec-head">
+            <div class="sec-bar"></div>
+            <div><b id="a3-lh" style="font-size:26px;"></b><span id="a3-le" style="font-size:13px;"></span></div>
           </div>
-          <div class="a3-polar-wrap">
-            <div class="a3-polar-svg" id="a3-polar-svg"></div>
-            <div class="a3-polar-cap">
-              <b id="a3-polar-title"></b>
-              <span id="a3-polar-sub"></span>
-            </div>
+          <div class="a3-title-block">
+            <div class="a3-kicker" id="a3-kicker"></div>
+            <h1 class="a3-title" id="a3-title"></h1>
+            <div class="a3-sub-row"><span class="a3-sub" id="a3-sub"></span></div>
+          </div>
+          <div class="sec-head right">
+            <div><b id="a3-rh" style="font-size:26px;"></b><span id="a3-re" style="font-size:13px;"></span></div>
+            <div class="sec-bar"></div>
           </div>
         </header>
 
-        <div class="a3-stage">
-          <div class="blueprint-layer" id="a3-blueprint"></div>
-          <div class="cube-layer" id="a3-cube-layer"></div>
-          <svg class="a3-callout-svg" id="a3-callout-svg" viewBox="0 0 1602 1126"></svg>
-          <div class="a3-callout-cards" id="a3-callout-cards"></div>
+        <div class="a3-mid">
+          <div class="a3-wing-l">
+            <div id="a3-spec-host"></div>
+            <p class="a3-lead" id="a3-lead"></p>
+            <div class="a3-stories" id="a3-stories"></div>
+          </div>
+
+          <div class="a3-hero-stage" id="a3-hero-stage">
+            <div class="blueprint-layer" id="a3-blueprint"></div>
+            <img class="a3-hero-art" id="a3-hero-img" alt="主视觉" />
+            <svg class="a3-callout-svg" id="a3-callout-svg" viewBox="0 0 810 1380"></svg>
+            <div class="a3-callout-cards" id="a3-callout-cards"></div>
+          </div>
+
+          <div class="a3-wing-r">
+            <div id="a3-polar-host"></div>
+            <div class="a3-kpi-stack" id="a3-kpis"></div>
+          </div>
         </div>
 
-        <section class="a3-lower">
-          <div class="a3-stories-row" id="a3-stories"></div>
-          <div class="a3-charts-row">
-            <div class="a3-chart-col">
-              <div class="a3-ch-head"><b id="a3-lc-title"></b><span id="a3-lc-idx"></span></div>
-              <div class="a3-ch-sub" id="a3-lc-sub"></div>
-              <div class="a3-ch-svg" id="a3-lc-svg"></div>
-            </div>
-            <div class="a3-chart-col">
-              <div class="a3-ch-head"><b id="a3-rc-title"></b><span id="a3-rc-idx"></span></div>
-              <div class="a3-ch-sub" id="a3-rc-sub"></div>
-              <div class="a3-ch-svg" id="a3-rc-svg"></div>
-            </div>
+        <section class="a3-bottom-charts">
+          <div>
+            <div class="a3-ch-head"><b id="a3-iso-title"></b><span id="a3-iso-idx"></span></div>
+            <div class="a3-ch-svg" id="a3-iso-host"></div>
+          </div>
+          <div>
+            <div class="a3-ch-head"><b id="a3-bub-title"></b><span id="a3-bub-idx"></span></div>
+            <div class="a3-ch-svg" id="a3-bub-host"></div>
           </div>
         </section>
 
@@ -151,6 +172,21 @@
     </div>
   </section>
 
+  <!-- 模式 C：实时 3D WebGL 六旋翼 + 鎏金点云月牙湾检视 -->
+  <section class="stage-3d-shell">
+    <div class="stage-3d-head">
+      <div>
+        <h2>⬡ 实时 3D 载机与鎏金点云月牙湾</h2>
+        <p>Three.js + GLTFLoader 碳纤六旋翼模型 × 程序化金点云沙滩地形 × 发光双瓶冷链索降舱</p>
+      </div>
+      <button class="tb-btn active" id="btn-3d-reset">⟲ 复位视角</button>
+    </div>
+    <div class="stage-3d-viewport" id="stage-3d-viewport">
+      <div class="stage-3d-bar"><span id="stage-3d-status">准备加载 3D 模型...</span></div>
+    </div>
+  </section>
+
+  <!-- 模式 D：五联总览 -->
   <section class="quad-stage" id="quad-stage"></section>
   <div class="tooltip" id="tooltip"></div>
 

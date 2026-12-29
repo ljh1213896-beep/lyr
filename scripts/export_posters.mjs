@@ -1,6 +1,6 @@
-// Playwright + 本机 Edge 超采样无头渲染：
+// Playwright + 本机 Edge 超采样无头渲染 V5：
 // 1. 导出 5 张竖版 A3 静态成稿 (1754×2480 @ 2× = 3508×4961)
-// 2. 导出 1 张 16:9 动态交互展厅预览图 (1920×1080 @ 1×) 供视觉审查
+// 2. 导出 16:9 动态交互展厅截图 (00 / 01 / 04) 供视觉审查
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,6 +18,8 @@ const MIME = {
   '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.gltf': 'model/gltf+json',
+  '.bin': 'application/octet-stream',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
@@ -74,25 +76,33 @@ try {
     const url = `http://127.0.0.1:${port}/index.html?mode=print&poster=${i}&export=1`;
     await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 });
     await page.waitForFunction(() => window.__POSTER_READY__ === true, { timeout: 60000 });
-    await page.waitForTimeout(450);
+    await page.waitForTimeout(400);
     const out = path.join(RAW_DIR, `${NAMES[i]}.png`);
     await page.screenshot({ path: out, type: 'png' });
     console.log(`A3[${i}] -> ${(fs.statSync(out).size / 1048576).toFixed(2)} MB`);
   }
   await ctxA3.close();
 
-  // B. 16:9 横屏动态交互展厅截图（验证交互模式视觉）
+  // B. 16:9 横屏动态交互展厅截图
   const ctxLive = await browser.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1.5 });
   const pLive = await ctxLive.newPage();
   pLive.on('console', (m) => { if (m.type() === 'error') errors.push(`[live] ${m.text()}`); });
-  await pLive.goto(`http://127.0.0.1:${port}/index.html?mode=live&poster=1`, { waitUntil: 'networkidle', timeout: 60000 });
-  await pLive.waitForTimeout(1200);
-  await pLive.screenshot({ path: path.join(RAW_DIR, 'live_showcase_01.png'), type: 'png' });
-  console.log('Live showcase preview saved.');
+  pLive.on('pageerror', (e) => errors.push(`[live-page] ${String(e)}`));
+
+  for (const idx of [0, 1, 4]) {
+    await pLive.goto(`http://127.0.0.1:${port}/index.html?mode=live&poster=${idx}`, { waitUntil: 'networkidle', timeout: 60000 });
+    await pLive.waitForTimeout(900);
+    await pLive.screenshot({ path: path.join(RAW_DIR, `live_showcase_0${idx}.png`), type: 'png' });
+    console.log(`Live showcase 0${idx} saved.`);
+  }
   await ctxLive.close();
 
-  if (errors.length) console.warn('Errors:', errors);
-  else console.log('Zero console/page errors!');
+  if (errors.length) {
+    console.warn('Errors:', errors);
+    process.exitCode = 1;
+  } else {
+    console.log('Zero console/page errors!');
+  }
 } finally {
   if (browser) await browser.close();
   server.close();

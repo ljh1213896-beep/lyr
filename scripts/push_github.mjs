@@ -21,7 +21,7 @@ function gh(args, input = null) {
   const out = execFileSync(cmdLine, {
     shell: true,
     encoding: 'utf8',
-    maxBuffer: 50 * 1024 * 1024,
+    maxBuffer: 80 * 1024 * 1024,
     input: input ?? undefined
   });
   return out.trim();
@@ -115,7 +115,7 @@ const newTree = ghJson(['api', '-X', 'POST', `repos/${FULL}/git/trees`], {
 });
 
 const newCommit = ghJson(['api', '-X', 'POST', `repos/${FULL}/git/commits`], {
-  message: 'feat(v4): 全面升级A类竞赛典藏版暗曜极简编辑美学、5套独立3D微缩底座与15组定制物理图表',
+  message: 'feat(v5): 保留V2高饱和宝石发光展板架构，全面去具象汉字，融合5套风格化插画+实时3D GLTF六旋翼+AIGC创作说明',
   tree: newTree.sha,
   parents: [parentSha]
 });

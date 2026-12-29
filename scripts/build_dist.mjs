@@ -1,4 +1,4 @@
-// 构建纯净可部署静态资产目录 dist/（供 Cloudflare Workers Assets / Pages 部署）
+// 构建纯净可部署静态资产目录 dist/（供 Cloudflare Pages / Workers Assets 部署）
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +10,7 @@ const DIST = path.join(ROOT, 'dist');
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(DIST, { recursive: true });
 
-const COPY_ITEMS = ['index.html', 'src', 'vendor', 'deliverables'];
+const COPY_ITEMS = ['index.html', 'src', 'vendor', 'assets', 'deliverables'];
 for (const item of COPY_ITEMS) {
   const src = path.join(ROOT, item);
   const dst = path.join(DIST, item);
