@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>" />
-  <title>瓶步青云 — 青岛金沙滩啤酒低空智慧物流三维视觉立方体</title>
+  <title>瓶步青云 — 青岛金沙滩啤酒低空智慧物流数字孪生图谱</title>
   <link rel="stylesheet" href="./src/styles.css" />
   <script type="importmap">
     {
@@ -16,7 +16,6 @@
   </script>
 </head>
 <body class="mode-live">
-  <!-- 顶部极简双模控制台 -->
   <nav class="top-bar">
     <span class="tb-brand">瓶步青云</span>
     <button class="tb-btn" data-mode-btn="live">✦ 动态展厅</button>
@@ -34,130 +33,116 @@
     <button class="tb-btn" id="btn-dl-master">⬇ 300DPI 成稿</button>
   </nav>
 
-  <!-- 模式 A：16:9 横屏动态交互展厅 -->
+  <!-- 模式 A：16:9 编辑风动态交互展厅 -->
   <main class="live-shell" id="live-shell">
-    <header class="hero-header">
-      <div class="section-flag">
-        <div class="flag-bar"></div>
-        <div>
-          <div class="flag-cn" id="live-flag-l-cn"></div>
-          <div class="flag-en" id="live-flag-l-en"></div>
-        </div>
+    <header class="live-head">
+      <div>
+        <div class="lh-en" id="live-en"></div>
+        <h1 class="lh-title" id="live-title"></h1>
+        <div class="lh-sub" id="live-sub"></div>
       </div>
-      <div class="center-title">
-        <h1 class="center-main" id="live-title"></h1>
-        <div class="center-sub-row">
-          <span class="sub-rule"></span>
-          <span id="live-sub"></span>
-          <span class="sub-rule r"></span>
-        </div>
-      </div>
-      <div class="section-flag right">
-        <div>
-          <div class="flag-cn" id="live-flag-r-cn"></div>
-          <div class="flag-en" id="live-flag-r-en"></div>
-        </div>
-        <div class="flag-bar"></div>
-      </div>
+      <div class="lh-kpis" id="live-kpis"></div>
     </header>
 
     <section class="live-body">
-      <aside class="col-left">
-        <div class="chart-naked" id="live-spectrum-host"></div>
-        <div class="story-list" id="live-story-list"></div>
-        <div class="chart-naked" id="live-ribbon-host"></div>
+      <aside class="live-col-l">
+        <p class="live-lead" id="live-lead"></p>
+        <div class="live-stories" id="live-stories"></div>
+        <div class="ed-chart-box" style="flex:1; max-height:46%;">
+          <div class="ed-chart-lbl" id="live-lc-title"></div>
+          <div class="ed-chart-svg" id="live-lc-svg"></div>
+        </div>
       </aside>
 
-      <div class="col-center">
+      <div class="live-center">
         <div class="blueprint-layer" id="live-blueprint"></div>
         <div class="hs-detail" id="live-hs-detail"></div>
         <div class="cube-layer" id="live-cube-layer"></div>
         <div class="hotspot-hud" id="live-hotspot-hud"></div>
       </div>
 
-      <aside class="col-right">
-        <div class="chart-naked" id="live-polar-host"></div>
-        <div class="chart-naked" id="live-bubbles-host"></div>
+      <aside class="live-col-r">
+        <div class="ed-chart-box" style="flex:1; max-height:48%;">
+          <div class="ed-chart-lbl" id="live-polar-title"></div>
+          <div class="ed-chart-svg" id="live-polar-host"></div>
+        </div>
+        <div class="ed-chart-box" style="flex:1; max-height:48%;">
+          <div class="ed-chart-lbl" id="live-rc-title"></div>
+          <div class="ed-chart-svg" id="live-rc-svg"></div>
+        </div>
       </aside>
     </section>
 
-    <footer class="live-footer">
-      <div class="footer-left-wrap">
-        <div class="seal-box" id="live-seal"></div>
+    <footer class="live-foot">
+      <div class="lf-l">
+        <div class="seal-mark" id="live-seal"></div>
         <div>
-          <div class="footer-title-en" id="live-footer-en"></div>
-          <div class="footer-disclaimer" id="live-footer-disc"></div>
+          <div class="lf-en" id="live-foot-en"></div>
+          <div id="live-foot-disc"></div>
         </div>
       </div>
-      <div class="kpi-inline" id="live-kpi-inline"></div>
+      <span>A3 · 297×420mm · 300 DPI</span>
     </footer>
   </main>
 
-  <!-- 模式 A 底部实时工况推演台 -->
   <div class="sim-dock">
     <label>节庆时刻 <input type="range" id="sim-hour" min="14" max="23.5" step="0.5" value="19.5" /> <span class="sim-val" id="sim-hour-val">19:30</span></label>
     <label>海风风速 <input type="range" id="sim-wind" min="3" max="13.8" step="0.2" value="6.8" /> <span class="sim-val" id="sim-wind-val">6.8m/s</span></label>
     <span>实时单量 <b class="sim-val" id="sim-orders-live">1,960 单/h</b></span>
     <span>送达 <b class="sim-val" id="sim-eta-live">5.8 min</b></span>
-    <span>酒温 <b class="sim-val" id="sim-temp-live">2.4℃</b></span>
+    <span>酒温 <b class="sim-val" id="sim-temp-live">2.4°C</b></span>
   </div>
 
-  <!-- 模式 B：竖版 A3 静态参赛展板 (1754×2480 逻辑像素 @ 2× = 3508×4961 300DPI) -->
+  <!-- 模式 B：竖版 A3 瑞士典藏编辑风海报 -->
   <section class="print-stage">
     <div class="a3-scaler" id="a3-scaler">
-      <article class="a3-canvas" id="a3-canvas">
+      <article class="a3-canvas">
         <header class="a3-header">
-          <div class="section-flag">
-            <div class="flag-bar"></div>
-            <div>
-              <div class="flag-cn" id="a3-flag-l-cn"></div>
-              <div class="flag-en" id="a3-flag-l-en"></div>
-            </div>
+          <div>
+            <div class="a3-h-meta" id="a3-h-meta"></div>
+            <h1 class="a3-h-title" id="a3-h-title"></h1>
+            <div class="a3-h-sub" id="a3-h-sub"></div>
+            <p class="a3-h-lead" id="a3-h-lead"></p>
+            <div class="a3-h-kpis" id="a3-h-kpis"></div>
           </div>
-          <div class="center-title">
-            <h1 class="center-main" id="a3-title"></h1>
-            <div class="center-sub-row">
-              <span class="sub-rule"></span>
-              <span id="a3-sub"></span>
-              <span class="sub-rule r"></span>
+          <div class="a3-polar-wrap">
+            <div class="a3-polar-svg" id="a3-polar-svg"></div>
+            <div class="a3-polar-cap">
+              <b id="a3-polar-title"></b>
+              <span id="a3-polar-sub"></span>
             </div>
-          </div>
-          <div class="section-flag right">
-            <div>
-              <div class="flag-cn" id="a3-flag-r-cn"></div>
-              <div class="flag-en" id="a3-flag-r-en"></div>
-            </div>
-            <div class="flag-bar"></div>
           </div>
         </header>
 
-        <div class="a3-cube-stage">
-          <div class="a3-chapter-mark">
-            <span class="cm-num" id="a3-cm-num"></span>
-            <span class="cm-tag" id="a3-cm-tag"></span>
-          </div>
+        <div class="a3-stage">
           <div class="blueprint-layer" id="a3-blueprint"></div>
           <div class="cube-layer" id="a3-cube-layer"></div>
-          <div class="a3-kpi-rail" id="a3-kpi-rail"></div>
+          <svg class="a3-callout-svg" id="a3-callout-svg" viewBox="0 0 1602 1126"></svg>
+          <div class="a3-callout-cards" id="a3-callout-cards"></div>
         </div>
 
-        <div class="a3-data-grid">
-          <div class="a3-col-l">
-            <div class="story-list" id="a3-story-list"></div>
-            <div class="chart-naked" id="a3-ribbon-host"></div>
+        <section class="a3-lower">
+          <div class="a3-stories-row" id="a3-stories"></div>
+          <div class="a3-charts-row">
+            <div class="a3-chart-col">
+              <div class="a3-ch-head"><b id="a3-lc-title"></b><span id="a3-lc-idx"></span></div>
+              <div class="a3-ch-sub" id="a3-lc-sub"></div>
+              <div class="a3-ch-svg" id="a3-lc-svg"></div>
+            </div>
+            <div class="a3-chart-col">
+              <div class="a3-ch-head"><b id="a3-rc-title"></b><span id="a3-rc-idx"></span></div>
+              <div class="a3-ch-sub" id="a3-rc-sub"></div>
+              <div class="a3-ch-svg" id="a3-rc-svg"></div>
+            </div>
           </div>
-          <div class="a3-col-r">
-            <div class="chart-naked" id="a3-polar-host"></div>
-            <div class="chart-naked" id="a3-bubbles-host"></div>
-          </div>
-        </div>
+        </section>
 
         <footer class="a3-footer">
-          <div class="footer-left-wrap">
-            <div class="seal-box" id="a3-seal"></div>
+          <div class="a3-f-left">
+            <div class="seal-mark" id="a3-seal"></div>
             <div>
-              <div class="footer-title-en" id="a3-footer-en"></div>
-              <div class="footer-disclaimer" id="a3-footer-disc"></div>
+              <div class="a3-f-en" id="a3-f-en"></div>
+              <div class="a3-f-disc" id="a3-f-disc"></div>
             </div>
           </div>
           <div class="a3-seq" id="a3-seq"></div>
@@ -166,10 +151,7 @@
     </div>
   </section>
 
-  <!-- 模式 C：四联并排总览 -->
   <section class="quad-stage" id="quad-stage"></section>
-
-  <!-- 悬浮遥测浮层 -->
   <div class="tooltip" id="tooltip"></div>
 
   <script type="module" src="./src/app.js"></script>

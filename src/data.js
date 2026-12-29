@@ -1,13 +1,14 @@
-// 《瓶步青云——青岛金沙滩啤酒低空智慧物流的数据可视化》V2 统一数据源
-// 对标《四大发明·古代科技的视觉立方体》四色分篇体系 + 原创“瓶·步·青·云”双关叙事
-// 合规红线：零院校/作者/指导教师标识，零中国/省市行政区划地图
+// 《瓶步青云——青岛金沙滩啤酒低空智慧物流的数据可视化》V4 A类竞赛典藏版数据架构
+// 审美基准：Information is Beautiful Awards × 瑞士极简编辑风 × 深曜矿石暗幕 × 克制语义专色
+// 严守合规红线：零院校/作者/指导教师标识，零中国/省市行政区划地图
 
 export const PROJECT_META = {
   brand: '瓶步青云',
-  seriesTag: '青岛金沙滩啤酒低空智慧物流的视觉立方体',
-  footerEn: 'PINGBU QINGYUN · LOW-ALTITUDE SMART BEER LOGISTICS VISUAL CUBE',
-  disclaimer: '数据口径：基于公开工艺参数与 2027–2030 金沙滩低空冷链示范区前瞻仿真模型 · 零行政区划地图',
-  regulation: '依据《无人驾驶航空器飞行管理暂行条例》适飞空域分层推演'
+  seriesTag: '青岛金沙滩啤酒低空智慧物流 · 2027–2030 数字孪生图谱',
+  competitionTag: '2027 低空经济创意设计专题赛 · 选题 D',
+  footerEn: 'PINGBU QINGYUN  ·  GOLDEN BEACH LOW-ALTITUDE COLD-CHAIN ATLAS',
+  disclaimer: '口径说明：基于公开工艺基准与 2027–2030 示范区仿真推演 · 仅绘局部月牙湾地形等高线（无行政区划地图）',
+  regulation: '依据《无人驾驶航空器飞行管理暂行条例》120m 以下适飞空域分层'
 };
 
 export const CHAPTERS = [
@@ -17,77 +18,48 @@ export const CHAPTERS = [
     fileStem: '00_宣传海报_全域数字孪生总图谱_A3',
     sealChar: '总',
     code: '00',
-    shortLabel: '00 全域总览',
-    titleLeft: '瓶步青云 — 全域·孪生',
-    titleRight: '全域·孪生',
-    subtitle: '青岛金沙滩啤酒低空智慧物流的视觉立方体',
-    leftHeadCn: '低空追鲜简介',
-    leftHeadEn: 'Introduction to Sky-Beer Logistics',
-    rightHeadCn: '全域物流数据分析',
-    rightHeadEn: 'Golden Beach logistics data analysis',
-    // 深海黑金 × 琥珀流金 × 青啤翠绿
-    bgTop: '#030809',
-    bgMid: '#071717',
-    bgBot: '#020607',
-    primary: '#FFB830',
-    secondary: '#1AF298',
-    tertiary: '#26C6FF',
-    glowHex: 'rgba(255, 184, 48, 0.22)',
-    barGrad: 'linear-gradient(90deg, #FFB830 0%, #1AF298 65%, rgba(26,242,152,0.08) 100%)',
+    shortLabel: '00 总图',
+    title: '瓶步青云',
+    subtitle: '青岛金沙滩啤酒低空智慧物流全域数字孪生图谱',
+    enLabel: 'MASTER OVERVIEW · DIGITAL TWIN ATLAS',
+    // 黑曜石底 + 暖麦金（唯一主强调）+ 辅以克制海青绿
+    bgTop: '#07090C',
+    bgMid: '#0D1318',
+    bgBot: '#050709',
+    accent: '#DFB468',
+    secondary: '#4EA889',
+    muted: '#7B8B99',
+    ink: '#F3EFE6',
+    lead: '从 1903 年登州路直饮、街头“塑料袋打散啤”的城市追鲜记忆，到 2030 金沙滩百机冷链示范区——以一瓶活性原浆 5.8 分钟跨湾直达，诠释低空新质生产力如何飞入人间烟火。',
     stories: [
-      {
-        idx: 1,
-        title: '1. 街头散啤：百年追鲜执念',
-        text: '从 1903 年登州路酒厂直饮到上世纪街头“塑料袋打散啤”，青岛人对刚出桶那一口活性原浆的分秒必争，催生了独一无二的城市鲜啤文化记忆。'
-      },
-      {
-        idx: 2,
-        title: '2. 万人沙滩：地面最后的痛点',
-        text: '啤酒节高峰夜金沙滩汇聚 30 万+游客，核心区步行速度跌至 0.9 m/s，传统骑手配送长达 46 分钟，活性原浆因升温与晃动严重失活。'
-      },
-      {
-        idx: 3,
-        title: '3. 瓶步青云：2030 百机示范区',
-        text: '百架纯电六旋翼沿 60–120m 合规静音走廊跨湾直达，5.8 分钟恒温 2.4±0.5℃ 索降取酒，以一瓶鲜啤激活西海岸低空夜经济新质生产力。'
-      }
-    ],
-    hotspots: [
-      { id: 'h0', label: '① 北侧前置智能冷站', target: [-1.8, 0.85, -1.6], zoom: 1.52, desc: '0–4℃ 原浆自动灌装 · AGV 接驳 6 号装舱位 · 日峰值备货 12,800 单' },
-      { id: 'h1', label: '② 月牙湾啤酒大棚群', target: [0.0, 0.5, 0.1], zoom: 1.48, desc: '核心消费热力域 4.2 人/㎡ · 12 座沙滩智能微枢纽立体覆盖' },
-      { id: 'h2', label: '③ 60–120m 静音航网', target: [0.3, 2.35, -0.2], zoom: 1.42, desc: '双向分层适飞走廊 · 严格避让 120–300m 夜间灯光秀隔离穹顶' },
-      { id: 'h3', label: '④ 孪生蜂群调度母塔', target: [1.9, 1.45, 1.5], zoom: 1.52, desc: 'AI 预测潮汐波峰 · 18 秒无感自动换电与 PCM 相变冰晶补冷' }
-    ],
-    polarCenter: { value: '94.0', label: '全域综合效能指数' },
-    polarItems: [
-      { label: '鲜度锁定', val: 99, note: '2.4℃恒温 · 活性 99.2%', angle: 28 },
-      { label: '跨湾提速', val: 94, note: '348s 达 · 较地面 7.9×', angle: 95 },
-      { label: '风场韧性', val: 91, note: '满载稳抗 13.8 m/s', angle: 162 },
-      { label: '静音合规', val: 96, note: '地面 46 dB 融入海浪', angle: 224 },
-      { label: '潮汐调度', val: 95, note: '百机防撞共识 96.4%', angle: 288 },
-      { label: '绿电低碳', val: 89, note: '单单能耗降 74%', angle: 334 }
-    ],
-    bubblesTitle: '2022–2030 金沙滩低空冷链吞吐演进与泡沫分布',
-    bubblesCols: ['22', '23', '24', '25', '26', '27', '28', '29', '30'],
-    bubblesVals: [0.16, 0.22, 0.30, 0.38, 0.48, 0.60, 0.72, 0.85, 0.98],
-    bubblesCounts: ['620', '980', '1.4k', '2.1k', '3.0k', '4.2k', '6.9k', '9.6k', '12.8k'],
-    ribbonBars: [
-      { label: '1903 厂区', val: 96, color: '#64748B' },
-      { label: '1980s 散啤', val: 68, color: '#1AF298' },
-      { label: '2015 骑手', val: 51, color: '#FF3D7F' },
-      { label: '2027 试点', val: 84, color: '#26C6FF' },
-      { label: '2030 蜂群', val: 99, color: '#FFB830' }
-    ],
-    nestedCircles: [
-      { label: '12,800 单/夜 总峰值', r: 100, color: '#FFB830' },
-      { label: '6,400 单 啤酒大棚', r: 74, color: '#1AF298' },
-      { label: '4,200 单 沙滩露营', r: 53, color: '#26C6FF' },
-      { label: '2,200 单 跨湾接驳', r: 34, color: '#FF3D7F' }
+      { n: '01', head: '追鲜执念', body: '青岛原浆不过滤、不杀菌，7 天短保背后是对 0–4℃ 活性酵母与绵密泡沫的分秒必争。' },
+      { n: '02', head: '地面梗阻', body: '啤酒节单夜 30 万+客流下步行跌至 0.9 m/s，传统骑手往返长达 46 分钟，风味严重失活。' },
+      { n: '03', head: '升维破局', body: '百架纯电六旋翼沿 60–120m 静音走廊直飞，5.8 分钟索降取酒，重塑西海岸夜经济半径。' }
     ],
     kpis: [
-      { v: '5.8 min', l: '跨湾极速送达' },
-      { v: '2.4±0.5℃', l: '恒温活性锁鲜' },
-      { v: '12,800', l: '2030 单夜峰值' }
-    ]
+      { v: '5.8', u: 'min', l: '跨湾极速送达' },
+      { v: '2.4°C', u: '±0.5', l: '恒温活性锁鲜' },
+      { v: '12,800', u: '单/夜', l: '2030 峰值吞吐' },
+      { v: '60–120', u: 'm', l: '合规静音走廊' }
+    ],
+    hotspots: [
+      { id: 'h0', label: '前置冷站母港', target: [-2.1, 1.35, -1.3], zoom: 1.5, desc: '0–4℃ 原浆自动灌装 · AGV 接驳 6 号装舱位 · 日峰值备货 12,800 单' },
+      { id: 'h1', label: '月牙湾大棚群', target: [0.3, 1.1, 0.0], zoom: 1.44, desc: '啤酒节核心消费热力域 · 12 座沙滩微枢纽覆盖 3.2km 海岸线' },
+      { id: 'h2', label: '抛物航网走廊', target: [0.0, 2.95, 0.0], zoom: 1.4, desc: '60–120m 双向分层适飞走廊 · 避让 120–300m 灯光秀管制穹顶' },
+      { id: 'h3', label: '21齿空域基准环', target: [0.0, 4.35, 0.0], zoom: 1.48, desc: '以啤酒皇冠瓶盖 21 齿几何重构全域航向与效能度量罗盘' }
+    ],
+    callouts: [
+      { anchor: [-2.1, 1.65, -1.3], x: 7, y: 31, align: 'left', tag: 'HUB-00', title: '前置锁鲜冷站', desc: '0–4°C 自动化灌装装舱' },
+      { anchor: [1.5, 1.3, 0.6], x: 74, y: 33, align: 'right', tag: 'COAST', title: '金沙滩微枢纽群', desc: '12 座恒温索降自提塔' },
+      { anchor: [0.0, 4.35, 0.0], x: 74, y: 50, align: 'right', tag: 'CAP-21', title: '21齿皇冠空域环', desc: '全域航向与声学基准' }
+    ],
+    polarTitle: '全域运行综合效能指数',
+    polarSub: '21 齿皇冠罗盘 · 2030 稳态仿真 (0–100)',
+    polarCenter: { value: '94.0', label: '综合效能指数' },
+    leftChartTitle: '青岛百年“追鲜半径 × 鲜度保持”四代跃迁',
+    leftChartSub: '1903 厂区直饮 → 1980s 塑料袋散啤 → 2015 地面骑手 → 2030 低空蜂群',
+    rightChartTitle: '“瓶·步·青·云”全链路运力与订单桑基图',
+    rightChartSub: '12,800 单/夜经母港、三条分层走廊与终端集群的拓扑分配'
   },
   {
     id: 1,
@@ -96,75 +68,48 @@ export const CHAPTERS = [
     sealChar: '瓶',
     code: '01',
     shortLabel: '01 瓶·锁鲜',
-    titleLeft: '瓶 — 鲜酿·锁鲜',
-    titleRight: '相变冷链',
-    subtitle: '青岛金沙滩啤酒低空智慧物流的视觉立方体',
-    leftHeadCn: '锁鲜工艺简介',
-    leftHeadEn: 'Introduction to Cold-Chain Pod',
-    rightHeadCn: '锁鲜数据分析',
-    rightHeadEn: 'Freshness telemetry analysis',
-    // 对标《指南针·明》：青啤翡翠荧光绿 + 深森墨绿夜幕
-    bgTop: '#030906',
-    bgMid: '#071F14',
-    bgBot: '#020705',
-    primary: '#1AF298',
-    secondary: '#E8FF7A',
-    tertiary: '#FFB830',
-    glowHex: 'rgba(26, 242, 152, 0.24)',
-    barGrad: 'linear-gradient(90deg, #1AF298 0%, #6EF7A7 62%, rgba(26,242,152,0.06) 100%)',
+    title: '瓶 · 鲜酿锁鲜',
+    subtitle: '百年追鲜执念与 0–4°C 相变冷链飞舱解构',
+    enLabel: 'CHAPTER 01 · THERMAL & VIBRATION ENGINEERING',
+    // 深森曜石 + 经典青啤玻瓶翡翠绿 + 暖麦金
+    bgTop: '#060A08',
+    bgMid: '#0A1712',
+    bgBot: '#040706',
+    accent: '#3DB887',
+    secondary: '#DFB468',
+    muted: '#7B9087',
+    ink: '#F2F0E9',
+    lead: '原浆的灵魂在于活性酵母与绵密挂杯泡沫。一旦脱离 0–4°C 或遭遇剧烈晃动，15 分钟内即开始升温消泡。我们为经典绿玻瓶量身解构 2.8kg 轻量化相变冷链空投舱，封存出桶瞬间的极致鲜度。',
     stories: [
-      {
-        idx: 1,
-        title: '1. 原浆执念：7天活性生死线',
-        text: '青岛原浆不过滤、不稀释、不杀菌，富含活性酵母与麦芽酯香。但离开酿酒桶超过 15 分钟即开始升温消泡，传统塑料袋步行 1km 鲜度仅余 68%。'
-      },
-      {
-        idx: 2,
-        title: '2. 相变冷链：六棱气凝胶冰晶舱',
-        text: '围绕经典绿玻瓶打造 2.8kg 轻量化空投舱，内嵌 2.2℃ 相变 PCM 冰晶内胆与气凝胶隔热壳，零外接功耗实现 60 分钟被动稳温锁鲜，原浆酒体占 62% 载荷。'
-      },
-      {
-        idx: 3,
-        title: '3. 陀螺抑振：护航绵密挂杯泡沫',
-        text: '底部三轴陀螺阻尼悬架与双层硅胶 21 齿气密瓶盖协同，将飞行峰值加速度压制在 ≤0.08g，防止高空微压泄压喷涌，五维风味保持率达 99.2%。'
-      }
-    ],
-    hotspots: [
-      { id: 'b0', label: '① 21齿金盖气密锁', target: [0.0, 6.45, 0.0], zoom: 1.56, desc: '双层硅胶微压平衡阀 · 自动匹配 120m 气压差 · 杜绝开盖喷涌' },
-      { id: 'b1', label: '② 六棱PCM冷链半壳', target: [-1.05, 3.45, 0.2], zoom: 1.5, desc: '相变点 2.2℃ · 高潜热零功耗锁冷 60 min · 单舱仅重 0.50kg' },
-      { id: 'b2', label: '③ 三轴陀螺抑振双环', target: [1.55, 3.5, 0.2], zoom: 1.48, desc: '抑振效率 94.6% · 保护 CO₂ 杀口感与活性酵母完整结构' },
-      { id: 'b3', label: '④ 糖化与NFC检测底座', target: [0.0, 0.75, 0.4], zoom: 1.48, desc: '微缩绿玻瓶传送带 · 毫秒级激光测温环 · 偏差超 ±0.5℃ 告警' }
-    ],
-    polarCenter: { value: '99.2%', label: '五维风味保持率' },
-    polarItems: [
-      { label: '活性酵母', val: 99, note: '2.4℃舱 99% vs 散啤 72%', angle: 25 },
-      { label: '挂杯泡沫', val: 98, note: '绵密留存 240s+', angle: 95 },
-      { label: '麦芽酯香', val: 99, note: '零氧化 · 原桶风味', angle: 165 },
-      { label: 'CO₂杀口', val: 99.5, note: '微压锁气无泄漏', angle: 235 },
-      { label: '抗振防溢', val: 99.5, note: '峰值振动 ≤0.08g', angle: 308 }
-    ],
-    bubblesTitle: '0–60 min 原浆风味活性衰减与泡沫气泡粒径谱',
-    bubblesCols: ['0m', '5m', '10m', '15m', '20m', '30m', '40m', '50m', '60m'],
-    bubblesVals: [0.99, 0.98, 0.96, 0.92, 0.87, 0.78, 0.68, 0.58, 0.49],
-    bubblesCounts: ['2.2℃', '2.4℃', '2.5℃', '2.7℃', '2.9℃', '3.3℃', '3.7℃', '4.1℃', '4.5℃'],
-    ribbonBars: [
-      { label: '原浆酒体', val: 62, color: '#1AF298' },
-      { label: 'PCM蓄冷', val: 18, color: '#26C6FF' },
-      { label: '气凝胶壳', val: 13, color: '#FFB830' },
-      { label: '陀螺芯片', val: 7, color: '#E8FF7A' },
-      { label: '总载荷稳', val: 94, color: '#6EF7A7' }
-    ],
-    nestedCircles: [
-      { label: '2.80kg 起飞总重', r: 100, color: '#1AF298' },
-      { label: '1.74kg 双瓶原浆', r: 78, color: '#E8FF7A' },
-      { label: '0.50kg PCM冰晶', r: 44, color: '#26C6FF' },
-      { label: '0.36kg 碳纤隔热', r: 30, color: '#FFB830' }
+      { n: '01', head: '短保痛点', body: '街头塑料袋散啤步行 1km 鲜度仅剩 68%，节庆常温箱拥堵配送更是跌至 51%。' },
+      { n: '02', head: '相变蓄冷', body: '六棱气凝胶隔热壳内嵌 2.2°C PCM 相变冰晶内胆，零外接功耗实现 60 分钟被动稳温。' },
+      { n: '03', head: '微压抑振', body: '21 齿硅胶微压平衡瓶盖 + 三轴陀螺阻尼双环，飞行峰值加速度压至 ≤0.08g，防溢防喷。' }
     ],
     kpis: [
-      { v: '99.2%', l: '五维风味活性' },
-      { v: '2.8 kg', l: '空投舱总载荷' },
-      { v: '≤0.08g', l: '抑振加速度' }
-    ]
+      { v: '99.2', u: '%', l: '五维风味保持' },
+      { v: '2.80', u: 'kg', l: '空投舱总载荷' },
+      { v: '≤0.08', u: 'g', l: '飞行抑振峰值' },
+      { v: '60', u: 'min', l: '零耗电被动锁冷' }
+    ],
+    hotspots: [
+      { id: 'b0', label: '21齿微压瓶盖', target: [0.0, 5.2, 0.0], zoom: 1.56, desc: '双层硅胶微压平衡阀 · 抵消 120m 气压差 · 杜绝高空开盖喷涌' },
+      { id: 'b1', label: 'PCM 相变双半壳', target: [-1.25, 2.75, 0.1], zoom: 1.5, desc: '相变点 2.2°C · 导热系数 λ=0.015 W/(m·K) · 仅重 0.50kg' },
+      { id: 'b2', label: '三轴陀螺阻尼环', target: [1.5, 2.7, 0.2], zoom: 1.48, desc: '抑振效率 94.6% · 保护活性酵母与 CO₂ 绵密杀口感' },
+      { id: 'b3', label: '酿造与测温底座', target: [-0.8, 0.7, 0.8], zoom: 1.46, desc: '糖化发酵罐群 + 滚动绿玻瓶质检线 + NFC 激光测温门' }
+    ],
+    callouts: [
+      { anchor: [0.0, 5.25, 0.0], x: 7, y: 29, align: 'left', tag: 'CAP-21', title: '21齿微压平衡盖', desc: '自适应 120m 气压差防喷涌' },
+      { anchor: [-1.2, 3.0, 0.1], x: 7, y: 47, align: 'left', tag: 'PCM-2.2', title: '六棱气凝胶冷链舱', desc: '被动零耗电锁冷 60 min' },
+      { anchor: [1.65, 2.8, 0.2], x: 74, y: 31, align: 'right', tag: 'GYRO-3X', title: '三轴陀螺阻尼环', desc: '抑振 94.6% · 峰值 ≤0.08g' },
+      { anchor: [0.6, 0.9, 0.4], x: 74, y: 50, align: 'right', tag: 'NFC-HUD', title: '激光测温质检门', desc: '全链路 ±0.5°C 实时溯源' }
+    ],
+    polarTitle: '原浆五维风味活性保持率',
+    polarSub: '2.4°C 低空相变舱 vs 塑料袋散啤 vs 常温箱',
+    polarCenter: { value: '99.2%', label: '风味活性' },
+    leftChartTitle: '0–60 min 温度上升与泡沫活性衰减双轴曲线',
+    leftChartSub: '高亮 0–6 min 低空黄金锁鲜区，标出 15 min 升温消泡失活拐点',
+    rightChartTitle: '2.80 kg 冷链空投舱载荷与热工学分解',
+    rightChartSub: '双瓶原浆酒体占比高达 62%，隔热与抑振结构仅占 25%'
   },
   {
     id: 2,
@@ -173,77 +118,48 @@ export const CHAPTERS = [
     sealChar: '步',
     code: '02',
     shortLabel: '02 步·破堵',
-    titleLeft: '步 — 咫尺·破堵',
-    titleRight: '沙滩微枢纽',
-    subtitle: '青岛金沙滩啤酒低空智慧物流的视觉立方体',
-    leftHeadCn: '破堵履约简介',
-    leftHeadEn: 'Introduction to Micro-Hub Drop',
-    rightHeadCn: '时效与可达分析',
-    rightHeadEn: 'Delivery latency & coverage data',
-    // 对标《造纸术·四》：深海电光科技蓝 + 午夜靛蓝夜幕
-    bgTop: '#020612',
-    bgMid: '#061530',
-    bgBot: '#02050D',
-    primary: '#26C6FF',
-    secondary: '#6B7CFF',
-    tertiary: '#FFB830',
-    glowHex: 'rgba(38, 198, 255, 0.25)',
-    barGrad: 'linear-gradient(90deg, #26C6FF 0%, #6B7CFF 62%, rgba(38,198,255,0.06) 100%)',
+    title: '步 · 咫尺破堵',
+    subtitle: '三十万人潮三维时空折叠与沙滩索降微枢纽',
+    enLabel: 'CHAPTER 02 · SPATIAL FOLDING & WINCH MICRO-HUB',
+    // 深海岩蓝底 + 克制海岸天青 + 暖麦金
+    bgTop: '#060A0F',
+    bgMid: '#0A1520',
+    bgBot: '#04070B',
+    accent: '#4CB8D9',
+    secondary: '#DFB468',
+    muted: '#7E8E9E',
+    ink: '#F2F0EA',
+    lead: '盛夏啤酒节高峰夜，星光大道人流密度突破 4.2 人/㎡，地面 6 分钟仅能挪动 320 米。六旋翼载机将二维拥堵升维折叠：悬停 35 米光纤索降双瓶冷链胶囊，348 秒完成从扫码到冰爽启封。',
     stories: [
-      {
-        idx: 1,
-        title: '1. 人潮梗阻：二维步行的物理极限',
-        text: '啤酒节单夜 30 万+客流让星光大道密度突破 4.2 人/㎡，地面 6 分钟仅能挪动 320m，传统外卖骑手绕行往返耗时长达 46 分钟，体验断崖下滑。'
-      },
-      {
-        idx: 2,
-        title: '2. 空中折叠：348 秒一步跨湾',
-        text: '六旋翼载机直线飞越人海与照明灯杆：AGV 装舱 38s → 垂直爬升 32s → 高速巡航 195s → 视觉引导光纤索降 58s → 扫码开柜取酒 25s，较地面提速 7.9×。'
-      },
-      {
-        idx: 3,
-        title: '3. 无沙索降：12 座六边形微枢纽',
-        text: '35m 安全悬停高差避免桨叶下洗气流扬起海沙，配合底部光学靶心引导环与恒温自提格口，形成覆盖 3.2km 月牙海岸的无接触即时取酒网。'
-      }
-    ],
-    hotspots: [
-      { id: 's0', label: '① 工业六旋翼载机', target: [0.0, 5.65, 0.0], zoom: 1.5, desc: '双余度飞控与 RTK 厘米级对准 · 自动检测下洗气流区人员安全' },
-      { id: 's1', label: '② 双瓶索降冷链胶囊', target: [0.0, 3.7, 0.2], zoom: 1.56, desc: '35m 悬停放缆 · 视觉靶心闭环纠偏精度 ±8cm · 杜绝沙滩扬尘' },
-      { id: 's2', label: '③ 沙滩取酒微枢纽塔', target: [0.0, 1.85, 0.2], zoom: 1.52, desc: '12 座六边形恒温取酒塔 · 单塔最高 168 单/小时核销吞吐' },
-      { id: 's3', label: '④ 地面人潮热力梗阻', target: [2.25, 1.75, 0.8], zoom: 1.48, desc: '高峰 4.2 人/㎡ 拥堵柱阵 · 空中航线零冲突立体越障' }
-    ],
-    polarCenter: { value: '348s', label: '全自动履约总耗时' },
-    polarItems: [
-      { label: '青啤1号棚', val: 96, note: '1.35km · 168单/h', angle: 20 },
-      { label: '中心舞台', val: 90, note: '1.85km · 156单/h', angle: 66 },
-      { label: '慕尼黑棚', val: 86, note: '1.52km · 142单/h', angle: 112 },
-      { label: '星光南口', val: 82, note: '2.15km · 138单/h', angle: 158 },
-      { label: '露营A区', val: 76, note: '2.85km · 112单/h', angle: 208 },
-      { label: '潮间带台', val: 70, note: '2.68km · 84单/h', angle: 256 },
-      { label: '酒吧街', val: 84, note: '1.72km · 134单/h', angle: 312 }
-    ],
-    bubblesTitle: '12 座金沙滩微枢纽单塔峰值核销速率 (单/h)',
-    bubblesCols: ['H01', 'H02', 'H03', 'H04', 'H05', 'H06', 'H07', 'H08', 'H09', 'H11'],
-    bubblesVals: [0.96, 0.89, 0.82, 0.74, 0.80, 0.56, 0.65, 0.55, 0.49, 0.78],
-    bubblesCounts: ['168', '156', '142', '128', '138', '96', '112', '94', '84', '134'],
-    ribbonBars: [
-      { label: 'AGV装舱', val: 38, color: '#FFB830' },
-      { label: '垂直爬升', val: 32, color: '#26C6FF' },
-      { label: '跨湾巡航', val: 95, color: '#6B7CFF' },
-      { label: '光纤索降', val: 58, color: '#1AF298' },
-      { label: '扫码取酒', val: 25, color: '#FF3D7F' }
-    ],
-    nestedCircles: [
-      { label: '3.2km 低空6分钟半径', r: 100, color: '#26C6FF' },
-      { label: '2.2km 常规配送圈', r: 68, color: '#6B7CFF' },
-      { label: '1.3km 核心大棚群', r: 42, color: '#1AF298' },
-      { label: '320m 地面人潮圈', r: 18, color: '#FF3D7F' }
+      { n: '01', head: '二维瘫痪', body: '地面骑手在密集人潮与临时围挡间绕行，单程往返平均耗时 46 分钟（2,760 秒）。' },
+      { n: '02', head: '无沙索降', body: '35m 安全悬停高差避免下洗气流扬沙，视觉靶心闭环纠偏精度 ±8cm 稳准入柜。' },
+      { n: '03', head: '十二微塔', body: '沿 3.2km 月牙海岸布局 12 座六边形恒温取酒塔，单塔最高 168 单/小时核销吞吐。' }
     ],
     kpis: [
-      { v: '348 s', l: '全链路履约耗时' },
-      { v: '7.9×', l: '较地面高峰提速' },
-      { v: '12 座', l: '沙滩智能微枢纽' }
-    ]
+      { v: '348', u: 's', l: '全自动履约耗时' },
+      { v: '7.9×', u: '提速', l: '较地面高峰骑手' },
+      { v: '35', u: 'm', l: '无沙悬停索降' },
+      { v: '12', u: '座', l: '沙滩智能微枢纽' }
+    ],
+    hotspots: [
+      { id: 's0', label: '六旋翼冷链载机', target: [0.0, 4.75, 0.0], zoom: 1.48, desc: '双余度飞控 + 双 RTK 天线 · 实时感知下方人员安全净空' },
+      { id: 's1', label: '双瓶索降冷链胶囊', target: [0.0, 2.95, 0.0], zoom: 1.56, desc: '透明可视舱内并排双瓶原浆 · 恒速光纤垂降杜绝晃动' },
+      { id: 's2', label: '六边形微枢纽塔', target: [0.0, 1.35, 0.0], zoom: 1.5, desc: '靶心光学引导环 · 恒温自提格口 · 扫码 25s 无接触取酒' },
+      { id: 's3', label: '金沙滩人潮热力带', target: [-1.8, 0.65, 1.1], zoom: 1.44, desc: '沙丘等高线 + 帐篷营地 + 4.2 人/㎡ 拥堵热力起伏' }
+    ],
+    callouts: [
+      { anchor: [-1.5, 4.75, 0.0], x: 7, y: 29, align: 'left', tag: 'UAV-HEX', title: '工业六旋翼载机', desc: '双余度飞控 · 15m/s 巡航' },
+      { anchor: [0.7, 3.0, 0.0], x: 74, y: 31, align: 'right', tag: 'WINCH-35', title: '光纤双瓶冷链胶囊', desc: '35m 悬停 · ±8cm 纠偏' },
+      { anchor: [1.1, 1.45, 0.0], x: 74, y: 49, align: 'right', tag: 'HUB-HEX', title: '六边形自提微枢纽', desc: '12 座 · 峰值 168 单/h' },
+      { anchor: [-2.0, 0.85, 1.1], x: 7, y: 49, align: 'left', tag: 'CROWD', title: '人潮梗阻热力区', desc: '4.2 人/㎡ · 地面仅 320m' }
+    ],
+    polarTitle: '6 分钟等时可达域靶盘',
+    polarSub: '低空直线 3.2km 全域覆盖 vs 地面人潮 320m',
+    polarCenter: { value: '3.2km', label: '6min可达' },
+    leftChartTitle: '348 秒全自动空投瀑布甘特图 vs 地面 46 min 梗阻',
+    leftChartSub: '拆解 AGV 装舱 → 垂直爬升 → 跨湾巡航 → 光纤索降 → 扫码取酒',
+    rightChartTitle: '12 座沙滩微枢纽航距 × 核销峰值泡沫分布',
+    rightChartSub: '气泡面积映射单塔储冷格口容量（核心大棚 / 主干轴线 / 滨海休闲）'
   },
   {
     id: 3,
@@ -252,76 +168,48 @@ export const CHAPTERS = [
     sealChar: '青',
     code: '03',
     shortLabel: '03 青·驭风',
-    titleLeft: '青 — 山海·驭风',
-    titleRight: '立体空域走廊',
-    subtitle: '青岛金沙滩啤酒低空智慧物流的视觉立方体',
-    leftHeadCn: '空域规制简介',
-    leftHeadEn: 'Introduction to Airspace Layers',
-    rightHeadCn: '风场与避障分析',
-    rightHeadEn: 'Wind vector & obstacle sensing',
-    // 对标《印刷术·大》：电光幻紫 × 青柠荧光绿 + 暗夜紫幕
-    bgTop: '#07030F',
-    bgMid: '#180B2C',
-    bgBot: '#05020B',
-    primary: '#C850FF',
-    secondary: '#80FF44',
-    tertiary: '#26C6FF',
-    glowHex: 'rgba(200, 80, 255, 0.25)',
-    barGrad: 'linear-gradient(90deg, #C850FF 0%, #80FF44 65%, rgba(128,255,68,0.06) 100%)',
+    title: '青 · 山海驭风',
+    subtitle: '西海岸海风流场感知与 0–300m 合规立体空域走廊',
+    enLabel: 'CHAPTER 03 · COASTAL WIND & COMPLIANT AIRSPACE',
+    // 深空青灰曜石 + 冷银雾青 + 信号暖金
+    bgTop: '#07090D',
+    bgMid: '#101620',
+    bgBot: '#050609',
+    accent: '#78B4CE',
+    secondary: '#DFB468',
+    muted: '#81909C',
+    ink: '#F2F1EC',
+    lead: '低空飞行必须读懂海风与规矩。依据《无人驾驶航空器飞行管理暂行条例》，我们将 0–300m 垂直空域精细切分四层，严控 60–120m 为鲜啤双向静音走廊，与 120–300m 灯光秀空域物理隔离。',
     stories: [
-      {
-        idx: 1,
-        title: '1. 合规分层：严守低空安全条例',
-        text: '紧扣《无人驾驶航空器飞行管理暂行条例》，将 0–300m 垂直空域精细切分为净空层、索降缓冲层、60–120m 鲜啤静音走廊与 120–300m 灯光秀隔离穹顶。'
-      },
-      {
-        idx: 2,
-        title: '2. 山海驭风：七级阵风前馈补偿',
-        text: '青岛夏季盛行 SE/SSE 海陆风，飞控接入超声风速矢量场，毫秒级动态倾角补偿，实现满载 13.8 m/s 七级抗风稳态巡航，无惧海岸切变阵风。'
-      },
-      {
-        idx: 3,
-        title: '3. 静音融合：46 dB 融入海浪声景',
-        text: '在 60–120m 走廊采用低噪声折叶桨型，地面等效声级仅 46 dB，远低于海浪与啤酒节环境声（78 dB）；四源传感器融合确保海雾夜航置信度 ≥99.6%。'
-      }
-    ],
-    hotspots: [
-      { id: 'q0', label: '① 120–300m 灯光秀穹顶', target: [0.0, 5.75, 0.0], zoom: 1.46, desc: '大型节庆动态电子围栏 · 与鲜啤物流保持绝对物理高度隔离' },
-      { id: 'q1', label: '② 60–120m 双向静音走廊', target: [-0.85, 4.35, 0.8], zoom: 1.52, desc: '对向分层错峰航道 · 水平安全间隔 18m · 流量占比 76%' },
-      { id: 'q2', label: '③ 超声测风雷达柱', target: [1.9, 4.4, -1.65], zoom: 1.56, desc: 'RTK-GNSS + 4D 毫米波 + 双目红外 + 超声风速计协同增益' },
-      { id: 'q3', label: '④ 0–30m 净空缓冲层', target: [0.0, 2.1, 0.3], zoom: 1.48, desc: '非起降严禁水平切入 · 冗余降落伞与迫降安全 buffer' }
-    ],
-    polarCenter: { value: '13.8', label: 'm/s 满载抗风裕度' },
-    polarItems: [
-      { label: 'SE海风', val: 96, note: '盛行主导风向 · 频次 18.8%', angle: 135 },
-      { label: 'SSE阵风', val: 88, note: '频次 17.0% · 补偿就绪', angle: 158 },
-      { label: 'ESE风', val: 74, note: '频次 12.0% · 稳态巡航', angle: 112 },
-      { label: 'S向风', val: 72, note: '频次 12.2% · 静音航向', angle: 180 },
-      { label: 'NE微风', val: 42, note: '频次 3.5% · 极低阻耗', angle: 45 },
-      { label: 'NW陆风', val: 48, note: '夜间切换 · 顺风提速', angle: 315 }
-    ],
-    bubblesTitle: '多工况四源传感器卡尔曼融合避障置信度',
-    bubblesCols: ['晴朗', '微风', '海雾', '阵风', '强光', '夜航', '湿冷', '突降', '综合'],
-    bubblesVals: [0.99, 0.98, 0.96, 0.94, 0.97, 0.96, 0.93, 0.89, 0.99],
-    bubblesCounts: ['99.9', '99.8', '99.6', '99.2', '99.6', '99.5', '98.9', '97.8', '99.6'],
-    ribbonBars: [
-      { label: 'L4 穹顶', val: 12, color: '#FFB830' },
-      { label: 'L3 走廊', val: 76, color: '#C850FF' },
-      { label: 'L2 缓冲', val: 38, color: '#80FF44' },
-      { label: 'L1 净空', val: 18, color: '#FF3D7F' },
-      { label: '静音指数', val: 92, color: '#26C6FF' }
-    ],
-    nestedCircles: [
-      { label: '78dB 啤酒节背景声', r: 100, color: '#FF3D7F' },
-      { label: '54dB 索降过渡层', r: 69, color: '#C850FF' },
-      { label: '46dB 走廊地面等效', r: 54, color: '#80FF44' },
-      { label: '31dB 隔离穹顶外逸', r: 34, color: '#26C6FF' }
+      { n: '01', head: '物理隔离', body: '四层全息空域切片严禁跨层越界，顶部动态电子围栏穹顶完整避让夜间无人机灯光秀。' },
+      { n: '02', head: '七级抗风', body: '接入西海岸夏季 SE/SSE 主导海风矢量场，飞控前馈侧倾补偿实现 13.8 m/s 稳态巡航。' },
+      { n: '03', head: '静音融海', body: '低噪声折叶桨型在 60–120m 地面等效仅 46 dB，彻底融入 78 dB 海岸浪声与节庆氛围。' }
     ],
     kpis: [
-      { v: '13.8 m/s', l: '七级抗风裕度' },
-      { v: '46 dB', l: '地面等效声级' },
-      { v: '99.6%', l: '海雾避障置信' }
-    ]
+      { v: '13.8', u: 'm/s', l: '七级抗风裕度' },
+      { v: '46', u: 'dB', l: '地面等效声级' },
+      { v: '99.6', u: '%', l: '海雾避障置信' },
+      { v: '18', u: 'm', l: '双向安全间隔' }
+    ],
+    hotspots: [
+      { id: 'q0', label: '120–300m 隔离穹顶', target: [0.0, 4.95, 0.0], zoom: 1.44, desc: '夜间灯光秀表演管制区 · 电子围栏与物流走廊绝对隔离' },
+      { id: 'q1', label: '60–120m 静音走廊', target: [-0.8, 3.35, 0.5], zoom: 1.5, desc: '流量占比 76% · 对向分层错峰航道 · 地面声级仅 46 dB' },
+      { id: 'q2', label: '海陆风流线与雷达', target: [1.85, 3.2, -1.3], zoom: 1.54, desc: '超声测风气象塔实时回传 SE/SSE 阵风切变矢量' },
+      { id: 'q3', label: '海岸灯塔与礁石基座', target: [-1.8, 0.85, 1.0], zoom: 1.46, desc: '礁石等高线、滨海灯塔与 0–30m 净空保护带' }
+    ],
+    callouts: [
+      { anchor: [-1.2, 4.95, 0.0], x: 7, y: 28, align: 'left', tag: 'L4 · 120–300m', title: '灯光秀隔离穹顶', desc: '电子围栏物理高度隔离' },
+      { anchor: [1.3, 3.35, 0.5], x: 74, y: 31, align: 'right', tag: 'L3 · 60–120m', title: '鲜啤双向静音走廊', desc: '46 dB 融入海浪背景声' },
+      { anchor: [1.85, 3.4, -1.3], x: 74, y: 48, align: 'right', tag: 'RADAR', title: '超声测风气象站', desc: '稳抗 13.8 m/s 七级阵风' },
+      { anchor: [-1.9, 1.0, 1.0], x: 7, y: 48, align: 'left', tag: 'L1 · 0–30m', title: '海岸灯塔与净空层', desc: '非起降时段严禁水平穿越' }
+    ],
+    polarTitle: '青岛西海岸夏季 16 方位海风玫瑰图',
+    polarSub: '盛行 SE/SSE 海风频次分布与抗风包络',
+    polarCenter: { value: 'SE', label: '主导海风' },
+    leftChartTitle: '0–300m 垂直空域合规分层流量与声学剖面',
+    leftChartSub: '对照 78 dB 啤酒节环境背景声，鲜啤走廊仅 46 dB',
+    rightChartTitle: '复杂海况 × 四源传感器融合避障置信度矩阵',
+    rightChartSub: 'RTK-GNSS / 4D 毫米波 / 双目红外 / 超声风速计协同决策'
   },
   {
     id: 4,
@@ -330,107 +218,186 @@ export const CHAPTERS = [
     sealChar: '云',
     code: '04',
     shortLabel: '04 云·夜宴',
-    titleLeft: '云 — 智调·夜宴',
-    titleRight: '零碳夜经济',
-    subtitle: '青岛金沙滩啤酒低空智慧物流的视觉立方体',
-    leftHeadCn: '蜂群调度简介',
-    leftHeadEn: 'Introduction to Swarm Dispatch',
-    rightHeadCn: '夜经济与碳减排',
-    rightHeadEn: 'Night economy & carbon data',
-    // 对标《火药·发》：绯红焰粉 × 微醺琥珀金 + 暗绯夜幕
-    bgTop: '#100307',
-    bgMid: '#260812',
-    bgBot: '#0B0205',
-    primary: '#FF3D7F',
-    secondary: '#FFB830',
-    tertiary: '#FF8533',
-    glowHex: 'rgba(255, 61, 127, 0.25)',
-    barGrad: 'linear-gradient(90deg, #FF3D7F 0%, #FFB830 65%, rgba(255,184,48,0.06) 100%)',
+    title: '云 · 智调夜宴',
+    subtitle: '2030 数字孪生蜂群调度与零碳微醺夜经济乘数',
+    enLabel: 'CHAPTER 04 · SWARM DISPATCH & ZERO-CARBON ECONOMY',
+    // 深暖黑曜石 + 香槟琥珀金 + 陶土珊瑚赤
+    bgTop: '#0B0808',
+    bgMid: '#18100F',
+    bgBot: '#070505',
+    accent: '#E2AD58',
+    secondary: '#D46D53',
+    muted: '#998A82',
+    ink: '#F5EFE6',
+    lead: '当 19:30 开幕干杯潮与 21:30 狂欢返场双波峰骤至，云端 AI 孪生算力核实时统筹百架纯电蜂群与 6 座光储自动换电母港。一瓶飞越海湾的原浆，在非节庆季复用至海鲜与急救，激活 4.6× 产业乘数。',
     stories: [
-      {
-        idx: 1,
-        title: '1. 双波峰潮汐：AI 毫秒削峰填谷',
-        text: '每晚 19:30 开幕干杯潮与 21:30 狂欢返场迎来双波峰（1,960 单/h）。云端孪生调度核实时统筹百机防碰撞共识与 4D 航迹重规划，波峰预测准确率达 96.4%。'
-      },
-      {
-        idx: 2,
-        title: '2. 18 秒无感换电：6 座光储母港',
-        text: '6 座全自动光储直供换电母港内，机械臂 18 秒同步完成电池包与 PCM 相变冰晶舱热插拔，支撑纯电蜂群跨夜不间断高频周转。'
-      },
-      {
-        idx: 3,
-        title: '3. 一瓶酒激活一座城：4.6× 复用乘数',
-        text: '纯电低空单单能耗较燃油冷链骤降 74%，单季累计减碳 61.5 吨；非节庆时段复用于海鲜冷链、海岛 AED 急救与海岸巡检，释放 4.6× 综合产业乘数。'
-      }
-    ],
-    hotspots: [
-      { id: 'y0', label: '① AI 蜂群算力晶核', target: [0.0, 4.2, 0.0], zoom: 1.54, desc: '实时仿真 100 架飞行态 · 毫秒级避让与动态订单撮合' },
-      { id: 'y1', label: '② 三维倾斜调度轨道', target: [-1.85, 4.2, 1.2], zoom: 1.46, desc: '潮汐需求预测 96.4% · 自动拉起备用运力应对突发干杯潮' },
-      { id: 'y2', label: '③ 6座光储换电母港', target: [2.2, 1.65, 1.2], zoom: 1.54, desc: '电池 + PCM 冰晶同步热插拔 · 光伏绿电直供零碳闭环' },
-      { id: 'y3', label: '④ 夜经济能量涟漪', target: [0.0, 1.25, 1.6], zoom: 1.44, desc: '鲜啤 44% · 海鲜 24% · 巡检 18% · 海岛急救 14%' }
-    ],
-    polarCenter: { value: '1,960', label: '19:30 干杯峰值单/h' },
-    polarItems: [
-      { label: '00h', val: 18, note: '140 单/h · 巡检切入', angle: 0 },
-      { label: '03h', val: 8, note: '35 单/h · 休眠补冷', angle: 45 },
-      { label: '06h', val: 28, note: '210 单/h · 海鲜早配', angle: 90 },
-      { label: '12h', val: 42, note: '580 单/h · 午间尝鲜', angle: 180 },
-      { label: '17h', val: 64, note: '940 单/h · 预热备货', angle: 255 },
-      { label: '19:30', val: 100, note: '1,960 单/h · 开幕高峰', angle: 292 },
-      { label: '21:30', val: 95, note: '1,890 单/h · 返场高峰', angle: 325 }
-    ],
-    bubblesTitle: '24 小时微醺潮汐与零碳减排跃升 (吨 CO₂)',
-    bubblesCols: ['04h', '08h', '12h', '16h', '18h', '19h', '20h', '21h', '23h'],
-    bubblesVals: [0.08, 0.16, 0.34, 0.42, 0.72, 0.99, 0.92, 0.96, 0.36],
-    bubblesCounts: ['30', '130', '580', '690', '1.4k', '1.96k', '1.78k', '1.89k', '560'],
-    ribbonBars: [
-      { label: '鲜啤配送', val: 88, color: '#FF3D7F' },
-      { label: '海鲜冷链', val: 62, color: '#26C6FF' },
-      { label: '海岛急救', val: 48, color: '#1AF298' },
-      { label: '海岸巡检', val: 54, color: '#FFB830' },
-      { label: '减碳效能', val: 74, color: '#FF8533' }
-    ],
-    nestedCircles: [
-      { label: '4.6× 全生态综合乘数', r: 100, color: '#FF3D7F' },
-      { label: '1.8× 节庆鲜啤零售', r: 76, color: '#FFB830' },
-      { label: '1.1× 海鲜冷链复用', r: 52, color: '#26C6FF' },
-      { label: '0.9× 急救绿色通道', r: 34, color: '#1AF298' }
+      { n: '01', head: '潮汐调度', body: 'AI 需求预测准确率 96.4%，毫秒级 4D 航迹重规划削峰填谷应对 1,960 单/h 峰值。' },
+      { n: '02', head: '光储换电', body: '6 座绿电直供自动换电母港，机械臂 18 秒同步完成电池包与 PCM 冰晶舱热插拔。' },
+      { n: '03', head: '零碳复用', body: '单单能耗较燃油冷链骤降 74%，单季减碳 61.5 吨，全天候复用海鲜冷链与海岛急救。' }
     ],
     kpis: [
-      { v: '100 架', l: '纯电智能蜂群' },
-      { v: '-74%', l: '单单能耗降幅' },
-      { v: '18 s', l: '自动换电补冷' }
-    ]
+      { v: '100', u: '架', l: '纯电智能蜂群' },
+      { v: '-74', u: '%', l: '单单能耗降幅' },
+      { v: '18', u: 's', l: '自动换电补冷' },
+      { v: '4.6×', u: '乘数', l: '低空生态复用' }
+    ],
+    hotspots: [
+      { id: 'y0', label: 'AI 蜂群算力晶核', target: [0.0, 3.65, 0.0], zoom: 1.54, desc: '实时仿真 100 架飞行态 · 多智能体防碰撞共识 96.4%' },
+      { id: 'y1', label: '三维倾斜调度轨道', target: [-1.7, 3.65, 1.0], zoom: 1.44, desc: '28 组动态光点映射夜高峰调度波次与备用机位切入' },
+      { id: 'y2', label: '光伏换电母港阵列', target: [2.1, 0.9, 0.6], zoom: 1.5, desc: '6 座六棱母港 + 倾斜光伏板阵 · 18 秒热插拔补能' },
+      { id: 'y3', label: '夜经济同心涟漪', target: [0.0, 0.5, 1.8], zoom: 1.42, desc: '鲜啤 44% · 海鲜 24% · 巡检 18% · 海岛急救 14%' }
+    ],
+    callouts: [
+      { anchor: [-0.9, 3.7, 0.0], x: 7, y: 29, align: 'left', tag: 'AI-CORE', title: '孪生蜂群算力核', desc: '毫秒级 4D 航迹重规划' },
+      { anchor: [2.1, 3.85, 0.2], x: 74, y: 31, align: 'right', tag: 'SWARM-100', title: '百机分布式轨道环', desc: '双波峰 AI 削峰填谷' },
+      { anchor: [2.0, 1.0, 0.8], x: 74, y: 49, align: 'right', tag: 'SWAP-18S', title: '光储自动换电母港', desc: '电池与冷舱同步热插拔' },
+      { anchor: [-2.0, 0.9, 0.6], x: 7, y: 49, align: 'left', tag: 'PV-GRID', title: '光伏绿电微网阵列', desc: '单单能耗降 74% 零碳闭环' }
+    ],
+    polarTitle: '24 小时微醺订单潮汐耦合钟',
+    polarSub: '19:30 开幕与 21:30 返场双波峰动态响应',
+    polarCenter: { value: '1,960', label: '峰值单/h' },
+    leftChartTitle: '2027–2030 单夜吞吐演进与累计零碳减排',
+    leftChartSub: '柱体：单夜订单规模（单/夜） · 折线：较传统冷链累计减碳（吨 CO₂）',
+    rightChartTitle: '“一瓶酒激活一座城”西海岸低空生态复用矩阵',
+    rightChartSub: '跨时段复用同一套百机蜂群与母港，释放 4.6× 产业乘数'
   }
 ];
 
-/**
- * 实时工况仿真函数：依据节庆时刻 (14..24) 与西海岸海风风速 (3..13.8 m/s) 计算动态遥测系数
- */
+export const CHART_DATA = {
+  overviewPolar: [
+    { label: '鲜度锁定', val: 99 },
+    { label: '跨湾提速', val: 94 },
+    { label: '风场韧性', val: 91 },
+    { label: '静音合规', val: 96 },
+    { label: '潮汐调度', val: 95 },
+    { label: '绿电低碳', val: 89 }
+  ],
+  overviewEras: [
+    { year: '1903', era: '厂区直饮', radius: 0.4, time: 8, fresh: 96 },
+    { year: '1980s', era: '塑料袋散啤', radius: 1.0, time: 18, fresh: 68 },
+    { year: '2015', era: '地面骑手', radius: 2.2, time: 46, fresh: 51 },
+    { year: '2030', era: '低空蜂群', radius: 5.0, time: 5.8, fresh: 99.2 }
+  ],
+  overviewSankey: {
+    nodes: [
+      { id: 'n0', col: 0, label: '前置鲜啤冷站', sub: '12,800 单/夜', y: 0.06, h: 0.56, accent: true },
+      { id: 'n1', col: 0, label: '光储换电母港', sub: '6座 · 18s', y: 0.68, h: 0.25 },
+      { id: 'n2', col: 1, label: '北线快航走廊', sub: '6,100 · 75m', y: 0.05, h: 0.36, accent: true },
+      { id: 'n3', col: 1, label: '滨海静音走廊', sub: '4,800 · 95m', y: 0.46, h: 0.28 },
+      { id: 'n4', col: 1, label: '应急机动备线', sub: '1,900 · 115m', y: 0.79, h: 0.16 },
+      { id: 'n5', col: 2, label: '啤酒大棚集群', sub: '6,400 单', y: 0.05, h: 0.36, accent: true },
+      { id: 'n6', col: 2, label: '沙滩露营营地', sub: '4,200 单', y: 0.46, h: 0.27 },
+      { id: 'n7', col: 2, label: '跨区文旅接驳', sub: '2,200 单', y: 0.78, h: 0.17 }
+    ],
+    links: [
+      { from: 'n0', to: 'n2', w: 0.48 }, { from: 'n0', to: 'n3', w: 0.37 }, { from: 'n0', to: 'n4', w: 0.15 },
+      { from: 'n1', to: 'n2', w: 0.35 }, { from: 'n1', to: 'n3', w: 0.38 }, { from: 'n1', to: 'n4', w: 0.27 },
+      { from: 'n2', to: 'n5', w: 0.62 }, { from: 'n2', to: 'n6', w: 0.24 }, { from: 'n2', to: 'n7', w: 0.14 },
+      { from: 'n3', to: 'n5', w: 0.32 }, { from: 'n3', to: 'n6', w: 0.48 }, { from: 'n3', to: 'n7', w: 0.2 },
+      { from: 'n4', to: 'n5', w: 0.45 }, { from: 'n4', to: 'n6', w: 0.22 }, { from: 'n4', to: 'n7', w: 0.33 }
+    ]
+  },
+  bottleRadar: {
+    axes: ['活性酵母', '泡沫挂杯', '麦芽酯香', 'CO₂ 杀口', '抗振防溢'],
+    drone: [99, 98, 99, 99.5, 99.5],
+    bag: [72, 62, 74, 65, 67],
+    box: [54, 42, 58, 48, 53]
+  },
+  bottleDecay: {
+    t: [0, 5, 10, 15, 20, 30, 40, 50, 60],
+    dTemp: [2.2, 2.4, 2.5, 2.7, 2.9, 3.3, 3.7, 4.1, 4.5],
+    bTemp: [2.2, 4.3, 6.8, 9.2, 11.4, 15.1, 18.0, 20.3, 21.8],
+    dFoam: [100, 99.2, 98.4, 97.5, 96.3, 94.0, 91.5, 88.6, 85.4],
+    bFoam: [100, 91.2, 81.0, 68.5, 57.4, 41.2, 29.8, 22.0, 16.5]
+  },
+  bottleMass: [
+    { name: '原浆酒体 (2×850mL)', kg: 1.74, pct: 62, note: '独立防撞卡槽 · 活性酵母完整' },
+    { name: 'PCM 相变冰晶内胆', kg: 0.50, pct: 18, note: '2.2°C 相变潜热 · 零外接功耗' },
+    { name: '六棱气凝胶隔热壳', kg: 0.36, pct: 13, note: 'λ=0.015 W/(m·K) 超低导热' },
+    { name: '陀螺阻尼与 NFC 芯片', kg: 0.20, pct: 7, note: '峰值振动 ≤0.08g · 实时溯源' }
+  ],
+  stepHubs: [
+    { id: 'H01', dist: 1.35, rate: 168, cap: 36, g: '核心' },
+    { id: 'H02', dist: 1.85, rate: 156, cap: 32, g: '核心' },
+    { id: 'H03', dist: 1.52, rate: 142, cap: 30, g: '核心' },
+    { id: 'H04', dist: 0.92, rate: 128, cap: 28, g: '主轴' },
+    { id: 'H05', dist: 2.15, rate: 138, cap: 28, g: '主轴' },
+    { id: 'H06', dist: 1.18, rate: 96, cap: 24, g: '主轴' },
+    { id: 'H07', dist: 2.85, rate: 112, cap: 26, g: '滨海' },
+    { id: 'H08', dist: 3.12, rate: 94, cap: 24, g: '滨海' },
+    { id: 'H09', dist: 2.68, rate: 84, cap: 20, g: '滨海' },
+    { id: 'H10', dist: 2.38, rate: 76, cap: 20, g: '滨海' },
+    { id: 'H11', dist: 1.72, rate: 134, cap: 30, g: '核心' },
+    { id: 'H12', dist: 2.54, rate: 102, cap: 22, g: '滨海' }
+  ],
+  stepWaterfall: [
+    { phase: '下单 & AGV 装舱', start: 0, dur: 38 },
+    { phase: '垂直爬升 85m', start: 38, dur: 32 },
+    { phase: '跨湾巡航 15m/s', start: 70, dur: 195 },
+    { phase: '光纤引导索降', start: 265, dur: 58 },
+    { phase: '扫码开柜取酒', start: 323, dur: 25 }
+  ],
+  windRose: [
+    { d: 'N', a: 1.8, b: 1.1, c: 0.2 }, { d: 'NNE', a: 1.6, b: 1.0, c: 0.1 },
+    { d: 'NE', a: 2.1, b: 1.2, c: 0.2 }, { d: 'ENE', a: 2.8, b: 1.6, c: 0.3 },
+    { d: 'E', a: 4.5, b: 2.8, c: 0.7 }, { d: 'ESE', a: 6.2, b: 4.4, c: 1.4 },
+    { d: 'SE', a: 8.6, b: 7.4, c: 2.8 }, { d: 'SSE', a: 7.8, b: 6.8, c: 2.4 },
+    { d: 'S', a: 6.1, b: 4.6, c: 1.5 }, { d: 'SSW', a: 3.9, b: 2.5, c: 0.6 },
+    { d: 'SW', a: 2.6, b: 1.5, c: 0.3 }, { d: 'WSW', a: 2.0, b: 1.1, c: 0.2 },
+    { d: 'W', a: 1.8, b: 0.9, c: 0.1 }, { d: 'WNW', a: 1.6, b: 0.8, c: 0.1 },
+    { d: 'NW', a: 2.2, b: 1.3, c: 0.3 }, { d: 'NNW', a: 2.0, b: 1.2, c: 0.2 }
+  ],
+  airLayers: [
+    { band: '120–300m', name: '灯光秀管制穹顶', flow: 4, db: 31, note: '电子围栏物理隔离' },
+    { band: '60–120m', name: '鲜啤双向静音走廊', flow: 76, db: 46, note: '适飞主航道 · 18m 间隔' },
+    { band: '30–60m', name: '视觉索降缓冲层', flow: 18, db: 54, note: '仅限进出塔垂直升降' },
+    { band: '0–30m', name: '地面人潮净空层', flow: 2, db: 78, note: '非起降严禁水平穿越' }
+  ],
+  sensorMatrix: {
+    rows: ['晴朗微风', '海雾低能见', '7级阵风切变', '夜航强光', '暴雨备降'],
+    cols: ['RTK-GNSS', '4D毫米波', '双目红外', '超声风速', '融合决策'],
+    vals: [
+      [99.6, 98.4, 96.2, 97.5, 99.9],
+      [98.1, 97.8, 94.6, 96.4, 99.6],
+      [96.8, 95.4, 93.8, 99.2, 99.2],
+      [99.2, 98.6, 97.1, 96.8, 99.6],
+      [92.4, 93.2, 88.5, 95.6, 97.8]
+    ]
+  },
+  cloudHourly: [
+    140, 90, 55, 35, 30, 42, 68, 95, 130, 195, 290, 460,
+    580, 520, 430, 510, 690, 940, 1380, 1960, 1780, 1890, 1280, 560
+  ],
+  cloudYearly: [
+    { y: '2027', o: 4200, c: 18.4, f: '36架·6塔' },
+    { y: '2028', o: 6900, c: 31.2, f: '58架·8塔' },
+    { y: '2029', o: 9600, c: 44.8, f: '80架·10塔' },
+    { y: '2030', o: 12800, c: 61.5, f: '100架·12塔' }
+  ],
+  cloudReuse: [
+    { name: '节庆鲜啤即时配送', share: 44, win: '17:00–23:30', mult: '1.8×' },
+    { name: '西海岸海鲜冷链', share: 24, win: '05:30–11:00', mult: '1.1×' },
+    { name: '海岸线夜航巡检', share: 18, win: '23:30–05:00', mult: '0.8×' },
+    { name: '海岛 AED 医疗急救', share: 14, win: '7×24h 优先', mult: '0.9×' }
+  ]
+};
+
 export function computeSimState(hour, windMs) {
-  // 围绕 19:30 与 21:30 生成双波峰订单系数 (0.28 .. 1.0)
   const p1 = Math.exp(-Math.pow((hour - 19.5) / 1.45, 2));
   const p2 = Math.exp(-Math.pow((hour - 21.5) / 1.15, 2)) * 0.94;
-  const base = 0.22;
-  const demandRatio = Math.min(1, Math.max(0.2, base + p1 * 0.78 + p2 * 0.72));
+  const demandRatio = Math.min(1, Math.max(0.2, 0.22 + p1 * 0.78 + p2 * 0.72));
   const ordersPerHour = Math.round(1960 * demandRatio);
-  const activeDrones = Math.max(18, Math.min(100, Math.round(100 * (0.22 + demandRatio * 0.78))));
   const windRatio = Math.min(1, Math.max(0, (windMs - 3) / (13.8 - 3)));
   const etaSec = Math.round(322 + windRatio * 48 + demandRatio * 14);
   const tempC = (2.18 + windRatio * 0.24 + demandRatio * 0.16).toFixed(1);
-  const tiltDeg = (windRatio * 11.4).toFixed(1);
-  const noiseDb = Math.round(43 + demandRatio * 5 + windRatio * 2);
   return {
     hour,
     windMs: Number(windMs.toFixed(1)),
     demandRatio,
     ordersPerHour,
-    activeDrones,
     etaSec,
     etaMin: (etaSec / 60).toFixed(1),
     tempC,
-    tiltDeg,
-    noiseDb,
     timeStr: `${String(Math.floor(hour)).padStart(2, '0')}:${hour % 1 >= 0.5 ? '30' : '00'}`
   };
 }

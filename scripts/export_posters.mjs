@@ -67,8 +67,8 @@ try {
   // A. 竖版 A3 印刷成稿 (2× 超采样)
   const ctxA3 = await browser.newContext({ viewport: { width: 1754, height: 2480 }, deviceScaleFactor: 2 });
   const page = await ctxA3.newPage();
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') { errors.push(m.text()); console.error('CONSOLE ERR:', m.text()); } });
+  page.on('pageerror', (e) => { errors.push(String(e)); console.error('PAGE ERR:', e); });
 
   for (let i = 0; i < NAMES.length; i++) {
     const url = `http://127.0.0.1:${port}/index.html?mode=print&poster=${i}&export=1`;

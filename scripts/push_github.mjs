@@ -50,20 +50,23 @@ function ghJson(args, bodyObj = null) {
   }
 }
 
-// 1. 确保仓库存在（使用 REST API + --input JSON 避免中文命令行转义问题）
+// 1. 确保仓库存在（带重试防瞬时 502）
 try {
-  gh(['api', `repos/${FULL}`]);
+  ghJson(['api', `repos/${FULL}`]);
   console.log(`Repo ${FULL} exists.`);
-} catch {
-  console.log(`Creating public repo ${FULL}...`);
-  ghJson(['api', '-X', 'POST', 'user/repos'], {
-    name: REPO,
-    description: '瓶步青云 — 青岛金沙滩啤酒低空智慧物流三维视觉立方体与交互数据可视化 (Three.js + SVG)',
-    private: false,
-    auto_init: true
-  });
-  // 等待 GitHub 初始化 main 分支
-  await new Promise((r) => setTimeout(r, 2200));
+} catch (e) {
+  if (!String(e.message || e).includes('404')) {
+    console.warn('Repo check transient error, assuming exists:', String(e).slice(0, 120));
+  } else {
+    console.log(`Creating public repo ${FULL}...`);
+    ghJson(['api', '-X', 'POST', 'user/repos'], {
+      name: REPO,
+      description: '瓶步青云 — 青岛金沙滩啤酒低空智慧物流三维视觉立方体与交互数据可视化 (Three.js + SVG)',
+      private: false,
+      auto_init: true
+    });
+    await new Promise((r) => setTimeout(r, 2200));
+  }
 }
 
 // 2. 获取当前 main 引用与提交
@@ -112,7 +115,7 @@ const newTree = ghJson(['api', '-X', 'POST', `repos/${FULL}/git/trees`], {
 });
 
 const newCommit = ghJson(['api', '-X', 'POST', `repos/${FULL}/git/commits`], {
-  message: 'refactor(3d): 移除方块汉字管框，重塑5座原创主题立体剖面雕塑装置',
+  message: 'feat(v4): 全面升级A类竞赛典藏版暗曜极简编辑美学、5套独立3D微缩底座与15组定制物理图表',
   tree: newTree.sha,
   parents: [parentSha]
 });
