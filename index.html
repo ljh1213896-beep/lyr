@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>" />
+  <title>瓶步青云 — 青岛金沙滩啤酒低空智慧物流三维视觉立方体</title>
+  <link rel="stylesheet" href="./src/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/"
+      }
+    }
+  </script>
+</head>
+<body class="mode-live">
+  <!-- 顶部极简双模控制台 -->
+  <nav class="top-bar">
+    <span class="tb-brand">瓶步青云</span>
+    <button class="tb-btn" data-mode-btn="live">✦ 动态展厅</button>
+    <button class="tb-btn" data-mode-btn="print">▣ A3 展板</button>
+    <button class="tb-btn" data-mode-btn="quad">▥ 四联总览</button>
+    <span class="tb-sep"></span>
+    <button class="tb-btn" data-ch-btn="0">00 总</button>
+    <button class="tb-btn" data-ch-btn="1">01 瓶</button>
+    <button class="tb-btn" data-ch-btn="2">02 步</button>
+    <button class="tb-btn" data-ch-btn="3">03 青</button>
+    <button class="tb-btn" data-ch-btn="4">04 云</button>
+    <span class="tb-sep"></span>
+    <button class="tb-btn" id="btn-tour">▶ 自动导览</button>
+    <button class="tb-btn" id="btn-dl-snap">⬇ 导出视角</button>
+    <button class="tb-btn" id="btn-dl-master">⬇ 300DPI 成稿</button>
+  </nav>
+
+  <!-- 模式 A：16:9 横屏动态交互展厅 -->
+  <main class="live-shell" id="live-shell">
+    <header class="hero-header">
+      <div class="section-flag">
+        <div class="flag-bar"></div>
+        <div>
+          <div class="flag-cn" id="live-flag-l-cn"></div>
+          <div class="flag-en" id="live-flag-l-en"></div>
+        </div>
+      </div>
+      <div class="center-title">
+        <h1 class="center-main" id="live-title"></h1>
+        <div class="center-sub-row">
+          <span class="sub-rule"></span>
+          <span id="live-sub"></span>
+          <span class="sub-rule r"></span>
+        </div>
+      </div>
+      <div class="section-flag right">
+        <div>
+          <div class="flag-cn" id="live-flag-r-cn"></div>
+          <div class="flag-en" id="live-flag-r-en"></div>
+        </div>
+        <div class="flag-bar"></div>
+      </div>
+    </header>
+
+    <section class="live-body">
+      <aside class="col-left">
+        <div class="chart-naked" id="live-spectrum-host"></div>
+        <div class="story-list" id="live-story-list"></div>
+        <div class="chart-naked" id="live-ribbon-host"></div>
+      </aside>
+
+      <div class="col-center">
+        <div class="blueprint-layer" id="live-blueprint"></div>
+        <div class="hs-detail" id="live-hs-detail"></div>
+        <div class="cube-layer" id="live-cube-layer"></div>
+        <div class="hotspot-hud" id="live-hotspot-hud"></div>
+      </div>
+
+      <aside class="col-right">
+        <div class="chart-naked" id="live-polar-host"></div>
+        <div class="chart-naked" id="live-bubbles-host"></div>
+      </aside>
+    </section>
+
+    <footer class="live-footer">
+      <div class="footer-left-wrap">
+        <div class="seal-box" id="live-seal"></div>
+        <div>
+          <div class="footer-title-en" id="live-footer-en"></div>
+          <div class="footer-disclaimer" id="live-footer-disc"></div>
+        </div>
+      </div>
+      <div class="kpi-inline" id="live-kpi-inline"></div>
+    </footer>
+  </main>
+
+  <!-- 模式 A 底部实时工况推演台 -->
+  <div class="sim-dock">
+    <label>节庆时刻 <input type="range" id="sim-hour" min="14" max="23.5" step="0.5" value="19.5" /> <span class="sim-val" id="sim-hour-val">19:30</span></label>
+    <label>海风风速 <input type="range" id="sim-wind" min="3" max="13.8" step="0.2" value="6.8" /> <span class="sim-val" id="sim-wind-val">6.8m/s</span></label>
+    <span>实时单量 <b class="sim-val" id="sim-orders-live">1,960 单/h</b></span>
+    <span>送达 <b class="sim-val" id="sim-eta-live">5.8 min</b></span>
+    <span>酒温 <b class="sim-val" id="sim-temp-live">2.4℃</b></span>
+  </div>
+
+  <!-- 模式 B：竖版 A3 静态参赛展板 (1754×2480 逻辑像素 @ 2× = 3508×4961 300DPI) -->
+  <section class="print-stage">
+    <div class="a3-scaler" id="a3-scaler">
+      <article class="a3-canvas" id="a3-canvas">
+        <header class="a3-header">
+          <div class="section-flag">
+            <div class="flag-bar"></div>
+            <div>
+              <div class="flag-cn" id="a3-flag-l-cn"></div>
+              <div class="flag-en" id="a3-flag-l-en"></div>
+            </div>
+          </div>
+          <div class="center-title">
+            <h1 class="center-main" id="a3-title"></h1>
+            <div class="center-sub-row">
+              <span class="sub-rule"></span>
+              <span id="a3-sub"></span>
+              <span class="sub-rule r"></span>
+            </div>
+          </div>
+          <div class="section-flag right">
+            <div>
+              <div class="flag-cn" id="a3-flag-r-cn"></div>
+              <div class="flag-en" id="a3-flag-r-en"></div>
+            </div>
+            <div class="flag-bar"></div>
+          </div>
+        </header>
+
+        <div class="a3-cube-stage">
+          <div class="a3-chapter-mark">
+            <span class="cm-num" id="a3-cm-num"></span>
+            <span class="cm-tag" id="a3-cm-tag"></span>
+          </div>
+          <div class="blueprint-layer" id="a3-blueprint"></div>
+          <div class="cube-layer" id="a3-cube-layer"></div>
+          <div class="a3-kpi-rail" id="a3-kpi-rail"></div>
+        </div>
+
+        <div class="a3-data-grid">
+          <div class="a3-col-l">
+            <div class="story-list" id="a3-story-list"></div>
+            <div class="chart-naked" id="a3-ribbon-host"></div>
+          </div>
+          <div class="a3-col-r">
+            <div class="chart-naked" id="a3-polar-host"></div>
+            <div class="chart-naked" id="a3-bubbles-host"></div>
+          </div>
+        </div>
+
+        <footer class="a3-footer">
+          <div class="footer-left-wrap">
+            <div class="seal-box" id="a3-seal"></div>
+            <div>
+              <div class="footer-title-en" id="a3-footer-en"></div>
+              <div class="footer-disclaimer" id="a3-footer-disc"></div>
+            </div>
+          </div>
+          <div class="a3-seq" id="a3-seq"></div>
+        </footer>
+      </article>
+    </div>
+  </section>
+
+  <!-- 模式 C：四联并排总览 -->
+  <section class="quad-stage" id="quad-stage"></section>
+
+  <!-- 悬浮遥测浮层 -->
+  <div class="tooltip" id="tooltip"></div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

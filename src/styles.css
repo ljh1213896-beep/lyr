@@ -1,0 +1,772 @@
+:root {
+  --bg-top: #030906;
+  --bg-mid: #071f14;
+  --bg-bot: #020705;
+  --primary: #1af298;
+  --secondary: #e8ff7a;
+  --tertiary: #ffb830;
+  --glow: rgba(26, 242, 152, 0.24);
+  --bar-grad: linear-gradient(90deg, #1af298 0%, #6ef7a7 62%, rgba(26, 242, 152, 0.06) 100%);
+  --font-cn: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  --font-num: "Bahnschrift", "DIN Alternate", "Consolas", monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-cn);
+  color: #f8fafc;
+  background: var(--bg-top);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===========================
+   顶部极简浮动控制台（导出净版时自动隐藏）
+   =========================== */
+.top-bar {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(4, 10, 14, 0.82);
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+  max-width: calc(100vw - 16px);
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  justify-content: center;
+}
+
+.tb-brand {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--primary);
+  padding: 0 8px 0 4px;
+  border-right: 1px solid rgba(255, 255, 255, 0.15);
+  white-space: nowrap;
+}
+
+.tb-btn {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #e2e8f0;
+  font-size: 11.5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  white-space: nowrap;
+}
+
+.tb-btn:hover {
+  border-color: var(--primary);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.tb-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #030906;
+  font-weight: 800;
+}
+
+.tb-btn.touring {
+  background: #ffb830;
+  border-color: #ffb830;
+  color: #030906;
+  font-weight: 800;
+}
+
+.tb-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+body.export-mode .top-bar,
+body.export-mode .sim-dock,
+body.export-mode .tooltip,
+body.export-mode .hotspot-hud {
+  display: none !important;
+}
+
+/* 悬浮遥测浮层 */
+.tooltip {
+  position: fixed;
+  z-index: 1200;
+  pointer-events: none;
+  padding: 7px 12px;
+  border-radius: 4px;
+  background: rgba(2, 8, 10, 0.94);
+  border: 1px solid var(--primary);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.45;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  transform: translate(12px, 12px);
+  transition: opacity 0.14s ease;
+  white-space: nowrap;
+}
+
+.tooltip.visible {
+  opacity: 1;
+}
+
+/* ===========================
+   模式 A：16:9 横屏动态交互展厅（无框《四大发明》黄金三栏）
+   =========================== */
+.live-shell {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background:
+    radial-gradient(ellipse 68% 66% at 50% 50%, var(--glow) 0%, var(--bg-mid) 40%, var(--bg-top) 88%),
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bot) 100%);
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 60px 34px 56px;
+}
+
+body.mode-print .live-shell,
+body.mode-quad .live-shell {
+  display: none;
+}
+
+/* 顶头居中主标题 + 左右竖条栏目头 */
+.hero-header {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 4px;
+}
+
+.section-flag {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-flag.right {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.flag-bar {
+  width: 5px;
+  height: 44px;
+  background: linear-gradient(180deg, var(--primary), var(--secondary));
+  border-radius: 1px;
+  box-shadow: 0 0 12px var(--glow);
+}
+
+.flag-cn {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #fff;
+}
+
+.flag-en {
+  font-family: var(--font-num);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: rgba(226, 232, 240, 0.72);
+  margin-top: 2px;
+}
+
+.center-title {
+  text-align: center;
+}
+
+.center-main {
+  font-size: clamp(28px, 3.1vw, 48px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  text-shadow: 0 0 28px var(--glow);
+  line-height: 1.08;
+}
+
+.center-sub-row {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-size: 14px;
+  letter-spacing: 0.14em;
+  color: rgba(248, 250, 252, 0.9);
+}
+
+.sub-rule {
+  width: 90px;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, var(--primary));
+}
+
+.sub-rule.r {
+  background: linear-gradient(270deg, transparent, var(--primary));
+}
+
+/* 三栏主体 */
+.live-body {
+  position: relative;
+  display: grid;
+  grid-template-columns: 27.5% 45% 27.5%;
+  height: 100%;
+  min-height: 0;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.col-left,
+.col-right {
+  position: relative;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+  padding: 2px 4px 6px;
+}
+
+/* 左侧《四大发明》标志性渐变色带编号标题条 + 无框高可读正文 */
+.story-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.story-item {
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.story-item:hover {
+  transform: translateX(4px);
+}
+
+.story-ribbon {
+  position: relative;
+  padding: 5px 12px;
+  background: var(--bar-grad);
+  color: #030906;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  border-radius: 1px;
+}
+
+/* 标志性错位 1px 细线边框（致敬《造纸术》《印刷术》《火药》标题条！） */
+.story-ribbon::after {
+  content: "";
+  position: absolute;
+  inset: -3px -6px 3px 6px;
+  border: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
+  pointer-events: none;
+}
+
+.story-item.selected .story-ribbon {
+  box-shadow: 0 0 18px var(--glow);
+}
+
+.story-text {
+  font-size: 12.2px;
+  line-height: 1.56;
+  color: rgba(241, 245, 249, 0.88);
+  padding: 7px 6px 0 4px;
+}
+
+.chart-naked {
+  width: 100%;
+  min-height: 0;
+}
+
+/* 中央 Three.js 视觉立方体舞台（无框沉浸融合） */
+.col-center {
+  position: relative;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.blueprint-layer {
+  position: absolute;
+  inset: -8% -12%;
+  pointer-events: none;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cube-layer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  cursor: grab;
+}
+
+.cube-layer:active {
+  cursor: grabbing;
+}
+
+.hotspot-hud {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 18;
+  display: flex;
+  gap: 5px;
+  flex-wrap: nowrap;
+  justify-content: center;
+  max-width: 112%;
+  white-space: nowrap;
+}
+
+.hs-chip {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--primary) 42%, transparent);
+  background: rgba(3, 10, 14, 0.72);
+  color: #e2e8f0;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+.hs-chip:hover,
+.hs-chip.active {
+  background: var(--primary);
+  color: #030906;
+  font-weight: 800;
+}
+
+.hs-detail {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 18;
+  max-width: 88%;
+  padding: 6px 14px;
+  font-size: 12px;
+  color: #fff;
+  background: rgba(3, 10, 12, 0.8);
+  border-left: 3px solid var(--primary);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.hs-detail.show {
+  opacity: 1;
+}
+
+/* 底部发光方印 + 基线 */
+.live-footer {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+}
+
+.seal-box {
+  width: 38px;
+  height: 38px;
+  background: var(--primary);
+  color: #030906;
+  font-size: 23px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 18px var(--glow);
+}
+
+.footer-left-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.footer-title-en {
+  font-family: var(--font-num);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: rgba(248, 250, 252, 0.82);
+}
+
+.footer-disclaimer {
+  font-size: 10.5px;
+  color: rgba(148, 163, 184, 0.78);
+}
+
+.kpi-inline {
+  display: flex;
+  gap: 20px;
+  font-family: var(--font-num);
+}
+
+.kpi-inline b {
+  font-size: 18px;
+  color: var(--primary);
+  margin-right: 4px;
+}
+
+.kpi-inline span {
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+/* 底部悬浮实时工况推演台 */
+.sim-dock {
+  position: fixed;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 880;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(3, 9, 13, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(14px);
+  font-size: 11px;
+  color: #e2e8f0;
+}
+
+body.mode-print .sim-dock,
+body.mode-quad .sim-dock {
+  display: none;
+}
+
+.sim-dock label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.sim-dock input[type="range"] {
+  width: 96px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.sim-val {
+  font-family: var(--font-num);
+  font-weight: 700;
+  color: var(--primary);
+  min-width: 44px;
+}
+
+/* ===========================
+   模式 B：竖版 A3 静态参赛展板视图 (1754 × 2480 px @ 2× = 3508×4961 300DPI)
+   =========================== */
+.print-stage {
+  display: none;
+  width: 100vw;
+  height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 20px 24px;
+  background: #020506;
+}
+
+body.mode-print .print-stage {
+  display: flex;
+}
+
+body.export-mode.mode-print .print-stage {
+  padding: 0;
+  width: 1754px;
+  height: 2480px;
+}
+
+.a3-scaler {
+  position: relative;
+  transform-origin: center center;
+}
+
+.a3-canvas {
+  position: relative;
+  width: 1754px;
+  height: 2480px;
+  overflow: hidden;
+  padding: 58px 66px 46px;
+  display: grid;
+  grid-template-rows: 196px 1110px 1fr 94px;
+  gap: 14px;
+  background:
+    radial-gradient(ellipse 76% 42% at 50% 42%, var(--glow) 0%, var(--bg-mid) 44%, var(--bg-top) 92%),
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 46%, var(--bg-bot) 100%);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8);
+}
+
+body.export-mode .a3-canvas {
+  box-shadow: none;
+}
+
+.a3-canvas::after {
+  content: "";
+  position: absolute;
+  inset: 28px;
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
+  pointer-events: none;
+}
+
+.a3-header {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 360px 1fr 360px;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+  padding-bottom: 16px;
+}
+
+.a3-header .flag-bar {
+  height: 68px;
+  width: 7px;
+}
+
+.a3-header .flag-cn {
+  font-size: 30px;
+}
+
+.a3-header .flag-en {
+  font-size: 15px;
+}
+
+.a3-header .center-main {
+  font-size: 74px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.a3-header .center-sub-row {
+  font-size: 23px;
+  margin-top: 12px;
+}
+
+.a3-header .sub-rule {
+  width: 120px;
+}
+
+.a3-cube-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.a3-cube-stage .blueprint-layer {
+  inset: -4% 2%;
+}
+
+.a3-cube-stage .cube-layer {
+  width: 1460px;
+  height: 1110px;
+}
+
+.a3-kpi-rail {
+  position: absolute;
+  right: 12px;
+  top: 26px;
+  z-index: 14;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  text-align: right;
+}
+
+.a3-kpi-item b {
+  display: block;
+  font-family: var(--font-num);
+  font-size: 46px;
+  font-weight: 800;
+  color: var(--primary);
+  line-height: 1.02;
+}
+
+.a3-kpi-item span {
+  font-size: 18px;
+  color: #e2e8f0;
+  letter-spacing: 0.06em;
+}
+
+.a3-chapter-mark {
+  position: absolute;
+  left: 14px;
+  top: 22px;
+  z-index: 14;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.a3-chapter-mark .cm-num {
+  font-family: var(--font-num);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--primary);
+  letter-spacing: 0.16em;
+}
+
+.a3-chapter-mark .cm-tag {
+  font-size: 18px;
+  color: rgba(241, 245, 249, 0.78);
+}
+
+.a3-data-grid {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  padding-top: 12px;
+}
+
+.a3-col-l,
+.a3-col-r {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.a3-col-l .story-ribbon {
+  font-size: 25px;
+  padding: 9px 18px;
+}
+
+.a3-col-l .story-text {
+  font-size: 21px;
+  line-height: 1.6;
+  padding-top: 10px;
+}
+
+.a3-col-l .story-list {
+  gap: 20px;
+}
+
+.a3-footer {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1.5px solid color-mix(in srgb, var(--primary) 35%, transparent);
+  padding-top: 12px;
+}
+
+.a3-footer .seal-box {
+  width: 68px;
+  height: 68px;
+  font-size: 42px;
+}
+
+.a3-footer .footer-title-en {
+  font-size: 19px;
+  letter-spacing: 0.18em;
+}
+
+.a3-footer .footer-disclaimer {
+  font-size: 15px;
+  margin-top: 4px;
+}
+
+.a3-seq {
+  display: flex;
+  gap: 10px;
+}
+
+.a3-seq span {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-size: 20px;
+  font-weight: 800;
+  color: #94a3b8;
+}
+
+.a3-seq span.on {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #030906;
+}
+
+/* ===========================
+   模式 C：四联视觉立方体并排总览
+   =========================== */
+.quad-stage {
+  display: none;
+  width: 100vw;
+  height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: 58px 16px 24px;
+  background: #020506;
+  gap: 10px;
+}
+
+body.mode-quad .quad-stage {
+  display: flex;
+}
+
+.quad-tile {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 20px 54px rgba(0, 0, 0, 0.7);
+}
+
+.quad-tile iframe {
+  width: 1754px;
+  height: 2480px;
+  border: none;
+  transform-origin: top left;
+  display: block;
+}

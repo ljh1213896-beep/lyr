@@ -1,0 +1,17 @@
+{
+  "name": "lyr-qingdao-low-altitude-viz",
+  "version": "2.0.0",
+  "description": "瓶步青云 — 青岛金沙滩啤酒低空智慧物流三维视觉立方体与交互数据可视化 (Three.js + SVG)",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build_dist.mjs",
+    "export": "node scripts/export_posters.mjs",
+    "finalize": "uv run --with pillow python scripts/finalize_a3_jpg.py",
+    "verify": "uv run --with pillow python scripts/verify_deliverables.py"
+  },
+  "private": true,
+  "dependencies": {
+    "playwright": "^1.66.1",
+    "three": "^0.188.0"
+  }
+}
