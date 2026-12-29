@@ -1,5 +1,10 @@
-// 《瓶步青云》V2 正轴测透明玻璃“视觉立方体”引擎（对标《四大发明》精密建筑剖面美学）
-// 核心升级：真·OrthographicCamera 正轴测 + 无强泛光高锐度渲染 + 48刻度工坊底座 + 建筑化空心立体汉字（瓶/步/青/云/总）
+// 《瓶步青云》V3 正轴测透明玻璃“视觉立方体”引擎
+// 核心升级：彻底摒弃方块拼接汉字，全面重塑为 5 座高精细主题立体剖面雕塑装置
+//   00 总：金沙滩月牙湾双层立体沙盘 + 21齿皇冠空域环 + 啤酒大棚棱柱群 + 航网编队
+//   01 瓶：欧式流线啤酒瓶透明剖面 + 悬浮21齿金盖 + 爆炸展开六棱PCM冷链舱 + 三轴陀螺环
+//   02 步：高精度工业六旋翼无人机 + 35m光纤索降缆与双瓶冷链胶囊 + 六边形取酒微枢纽 + 拥堵热力柱
+//   03 青：0–300m 四层全息空域切片塔 + 灯光秀电子围栏穹顶 + 3D海风矢量流线与抗风编队
+//   04 云：AI 多壳层算力晶核 + 三维倾斜轨道百机蜂群 + 6座光储换电母港 + 夜经济同心涟漪
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -11,7 +16,7 @@ function createSoftDotTexture() {
   const ctx = c.getContext('2d');
   const g = ctx.createRadialGradient(24, 24, 0, 24, 24, 24);
   g.addColorStop(0, '#ffffff');
-  g.addColorStop(0.35, 'rgba(255,255,255,0.65)');
+  g.addColorStop(0.32, 'rgba(255,255,255,0.68)');
   g.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 48, 48);
@@ -32,7 +37,6 @@ function makeTelemetryScreenTexture(accentHex = '#1AF298', bgHex = '#03130c') {
   ctx.strokeStyle = accentHex;
   ctx.lineWidth = 3;
   ctx.strokeRect(3, 3, 154, 90);
-  // 迷你折线与柱状
   for (let i = 0; i < 8; i++) {
     const h = 14 + Math.abs(Math.sin(i * 0.9 + 0.4)) * 42;
     ctx.fillStyle = accentHex;
@@ -55,14 +59,14 @@ function makeTelemetryScreenTexture(accentHex = '#1AF298', bgHex = '#03130c') {
   return t;
 }
 
-// 核心构件 1：建筑级透明亚克力玻璃方舱（双层锐利边缘线 + 通透有色玻璃壁 + 可选发光内底板）
-function buildGlassBox(w, h, d, color, { wallOpacity = 0.16, edgeOpacity = 0.94, innerFloor = false, innerColor = null } = {}) {
+// 精密透明亚克力玻璃方舱
+function buildGlassBox(w, h, d, color, { wallOpacity = 0.14, edgeOpacity = 0.92, innerFloor = false, innerColor = null } = {}) {
   const g = new THREE.Group();
   const geo = new THREE.BoxGeometry(w, h, d);
   const mat = new THREE.MeshPhysicalMaterial({
     color,
     emissive: color,
-    emissiveIntensity: 0.18,
+    emissiveIntensity: 0.16,
     transparent: true,
     opacity: wallOpacity,
     roughness: 0.14,
@@ -72,18 +76,14 @@ function buildGlassBox(w, h, d, color, { wallOpacity = 0.16, edgeOpacity = 0.94,
   });
   g.add(new THREE.Mesh(geo, mat));
 
-  // 主棱边荧光线
-  const edges = new THREE.LineSegments(
+  g.add(new THREE.LineSegments(
     new THREE.EdgesGeometry(geo),
     new THREE.LineBasicMaterial({ color, transparent: true, opacity: edgeOpacity })
-  );
-  g.add(edges);
+  ));
 
-  // 高亮顶框白线增强建筑体块层次
-  const topGeo = new THREE.EdgesGeometry(new THREE.PlaneGeometry(w * 0.99, d * 0.99));
   const topFrame = new THREE.LineSegments(
-    topGeo,
-    new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.34 })
+    new THREE.EdgesGeometry(new THREE.PlaneGeometry(w * 0.99, d * 0.99)),
+    new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3 })
   );
   topFrame.rotation.x = -Math.PI / 2;
   topFrame.position.y = h / 2 + 0.004;
@@ -95,7 +95,7 @@ function buildGlassBox(w, h, d, color, { wallOpacity = 0.16, edgeOpacity = 0.94,
       new THREE.MeshBasicMaterial({
         color: innerColor ?? color,
         transparent: true,
-        opacity: 0.24,
+        opacity: 0.22,
         side: THREE.DoubleSide
       })
     );
@@ -106,98 +106,271 @@ function buildGlassBox(w, h, d, color, { wallOpacity = 0.16, edgeOpacity = 0.94,
   return g;
 }
 
-// 核心构件 2：沿着任意两点构建建筑化透明玻璃走廊梁（用于拼装巨型立体汉字“瓶/步/青/云”）
-function buildGlassStroke(p1, p2, thickness, depth, color, secondary = 0xffffff) {
-  const v1 = new THREE.Vector3(...p1);
-  const v2 = new THREE.Vector3(...p2);
-  const dir = v2.clone().sub(v1);
-  const len = Math.max(0.08, dir.length());
-  const mid = v1.clone().add(v2).multiplyScalar(0.5);
-
+// 通用：为任何几何体加透明全息玻璃壁与锐利边缘线
+function buildHoloSolid(geometry, color, { wallOpacity = 0.18, edgeOpacity = 0.92, threshold = 18 } = {}) {
   const g = new THREE.Group();
-  const beam = buildGlassBox(len + thickness * 0.22, thickness, depth, color, {
-    wallOpacity: 0.19,
-    edgeOpacity: 0.95,
-    innerFloor: true,
-    innerColor: secondary
+  const mat = new THREE.MeshPhysicalMaterial({
+    color,
+    emissive: color,
+    emissiveIntensity: 0.22,
+    transparent: true,
+    opacity: wallOpacity,
+    roughness: 0.16,
+    metalness: 0.15,
+    depthWrite: false,
+    side: THREE.DoubleSide
   });
-  g.add(beam);
-
-  // 内部中线导流轨道（赋予汉字“立体科技管廊”的精致细节）
-  if (len > 0.7) {
-    const pipe = new THREE.Mesh(
-      new THREE.BoxGeometry(len * 0.88, thickness * 0.12, depth * 0.14),
-      new THREE.MeshBasicMaterial({ color: secondary, transparent: true, opacity: 0.62 })
-    );
-    pipe.position.y = -thickness * 0.14;
-    g.add(pipe);
-
-    // 等距隔断肋板
-    const ribs = Math.min(5, Math.max(1, Math.floor(len / 0.85)));
-    for (let i = 1; i <= ribs; i++) {
-      const rx = -len / 2 + (i / (ribs + 1)) * len;
-      const rib = new THREE.LineSegments(
-        new THREE.EdgesGeometry(new THREE.PlaneGeometry(depth * 0.9, thickness * 0.9)),
-        new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.2 })
-      );
-      rib.rotation.y = Math.PI / 2;
-      rib.position.x = rx;
-      g.add(rib);
-    }
-  }
-
-  g.position.copy(mid);
-  const angle = Math.atan2(dir.y, dir.x);
-  g.rotation.z = angle;
+  g.add(new THREE.Mesh(geometry, mat));
+  g.add(new THREE.LineSegments(
+    new THREE.EdgesGeometry(geometry, threshold),
+    new THREE.LineBasicMaterial({ color, transparent: true, opacity: edgeOpacity })
+  ));
   return g;
 }
 
-// 微缩工业设备：精密六旋翼冷链无人机
-function buildMiniHexDrone(scale, primary, accent) {
+// 精确 21 齿皇冠啤酒瓶盖 3D 雕塑构件
+function buildCrownCap3D(outerR, depth, primaryColor, innerSealColor = 0xffffff) {
+  const teeth = 21;
+  const shape = new THREE.Shape();
+  const steps = teeth * 10;
+  for (let i = 0; i <= steps; i++) {
+    const th = (i / steps) * Math.PI * 2;
+    const wave = Math.cos(th * teeth);
+    const shaped = Math.sign(wave) * Math.pow(Math.abs(wave), 0.72);
+    const r = outerR * (0.94 + 0.08 * shaped);
+    if (i === 0) shape.moveTo(Math.cos(th) * r, Math.sin(th) * r);
+    else shape.lineTo(Math.cos(th) * r, Math.sin(th) * r);
+  }
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: depth * 0.22,
+    bevelSize: outerR * 0.028,
+    bevelSegments: 2
+  });
+  geo.center();
+
+  const g = new THREE.Group();
+  g.add(buildHoloSolid(geo, primaryColor, { wallOpacity: 0.34, edgeOpacity: 0.98, threshold: 20 }));
+
+  // 压边顶环与微压硅胶平衡阀
+  const seal = new THREE.Mesh(
+    new THREE.TorusGeometry(outerR * 0.62, outerR * 0.032, 10, 42),
+    new THREE.MeshBasicMaterial({ color: innerSealColor, transparent: true, opacity: 0.85 })
+  );
+  seal.position.z = depth * 0.56;
+  g.add(seal);
+
+  const valve = new THREE.Mesh(
+    new THREE.CylinderGeometry(outerR * 0.18, outerR * 0.22, depth * 0.55, 16),
+    new THREE.MeshStandardMaterial({ color: innerSealColor, emissive: primaryColor, emissiveIntensity: 0.45, roughness: 0.25 })
+  );
+  valve.rotation.x = Math.PI / 2;
+  valve.position.z = depth * 0.35;
+  g.add(valve);
+
+  g.rotation.x = Math.PI / 2;
+  return g;
+}
+
+// 经典欧式流线啤酒瓶 3D 模型（高段数 LatheGeometry，可选内部琥珀液柱与微气泡）
+function buildDetailedBeerBottle(scale, glassColor, beerColor, { showLiquid = true, showEdges = true } = {}) {
+  const g = new THREE.Group();
+  g.scale.setScalar(scale);
+  const profile = [
+    new THREE.Vector2(0.0, -1.6),
+    new THREE.Vector2(0.46, -1.6),
+    new THREE.Vector2(0.56, -1.48),
+    new THREE.Vector2(0.58, -0.7),
+    new THREE.Vector2(0.56, 0.12),
+    new THREE.Vector2(0.51, 0.52),
+    new THREE.Vector2(0.32, 0.92),
+    new THREE.Vector2(0.18, 1.32),
+    new THREE.Vector2(0.17, 1.68),
+    new THREE.Vector2(0.22, 1.76),
+    new THREE.Vector2(0.2, 1.85),
+    new THREE.Vector2(0.0, 1.85)
+  ];
+  const geo = new THREE.LatheGeometry(profile, 48);
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: glassColor,
+    emissive: glassColor,
+    emissiveIntensity: 0.26,
+    transparent: true,
+    opacity: 0.36,
+    roughness: 0.08,
+    metalness: 0.12,
+    depthWrite: false,
+    side: THREE.DoubleSide
+  });
+  g.add(new THREE.Mesh(geo, mat));
+
+  if (showEdges) {
+    // 水平等高切片环 + 纵肋线（工业工程蓝图美感）
+    [-1.4, -0.85, -0.3, 0.22, 0.65, 1.1, 1.55, 1.78].forEach((yy) => {
+      let rr = 0.57;
+      if (yy <= -1.4) rr = 0.54;
+      else if (yy >= 1.55) rr = 0.18;
+      else if (yy >= 1.1) rr = 0.25;
+      else if (yy >= 0.65) rr = 0.43;
+      else if (yy >= 0.22) rr = 0.55;
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(rr, 0.008, 6, 48),
+        new THREE.MeshBasicMaterial({ color: glassColor, transparent: true, opacity: 0.62 })
+      );
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = yy;
+      g.add(ring);
+    });
+    // 酒标弧面指示框
+    const labelGeo = new THREE.CylinderGeometry(0.585, 0.585, 0.68, 32, 1, true, -0.85, 1.7);
+    const label = new THREE.LineSegments(
+      new THREE.EdgesGeometry(labelGeo, 25),
+      new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.48 })
+    );
+    label.position.y = -0.35;
+    g.add(label);
+  }
+
+  if (showLiquid) {
+    const liqProfile = [
+      new THREE.Vector2(0.0, -1.5),
+      new THREE.Vector2(0.5, -1.5),
+      new THREE.Vector2(0.51, 0.1),
+      new THREE.Vector2(0.45, 0.45),
+      new THREE.Vector2(0.27, 0.72),
+      new THREE.Vector2(0.0, 0.72)
+    ];
+    const liqGeo = new THREE.LatheGeometry(liqProfile, 40);
+    const liq = new THREE.Mesh(
+      liqGeo,
+      new THREE.MeshPhysicalMaterial({
+        color: beerColor,
+        emissive: beerColor,
+        emissiveIntensity: 0.42,
+        transparent: true,
+        opacity: 0.64,
+        roughness: 0.15,
+        depthWrite: false
+      })
+    );
+    g.add(liq);
+
+    // 顶层绵密泡沫冠
+    const foam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.27, 0.34, 0.14, 28),
+      new THREE.MeshBasicMaterial({ color: 0xfffdf5, transparent: true, opacity: 0.85 })
+    );
+    foam.position.y = 0.76;
+    g.add(foam);
+  }
+  return g;
+}
+
+// 精密工业六旋翼冷链无人机（含 RTK 双天线、镂空机臂、电机座、保护环、起落滑撬与旋转双叶桨）
+function buildDetailedHexDrone(scale, primary, accent, { includePod = true, includeSkids = true } = {}) {
   const d = new THREE.Group();
   d.scale.setScalar(scale);
-  const body = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.45, 0.36, 0.2, 6),
-    new THREE.MeshStandardMaterial({ color: primary, emissive: primary, emissiveIntensity: 0.35, metalness: 0.3, roughness: 0.3 })
-  );
+
+  // 流线六棱主体外壳
+  const body = buildHoloSolid(new THREE.CylinderGeometry(0.56, 0.46, 0.24, 6), primary, { wallOpacity: 0.32, edgeOpacity: 0.98 });
   d.add(body);
-
-  const pod = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.26, 0.24, 0.38, 6),
-    new THREE.MeshStandardMaterial({ color: accent, emissive: accent, emissiveIntensity: 0.4, roughness: 0.2 })
+  const topCap = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.32, 0.48, 0.12, 6),
+    new THREE.MeshStandardMaterial({ color: 0x0f1f2b, emissive: primary, emissiveIntensity: 0.2, roughness: 0.3, metalness: 0.6 })
   );
-  pod.position.y = -0.3;
-  d.add(pod);
+  topCap.position.y = 0.18;
+  d.add(topCap);
 
+  // 双 RTK 厘米级定位蘑菇头天线
+  for (const ox of [-0.22, 0.22]) {
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.16, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    mast.position.set(ox, 0.3, 0);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: accent }));
+    dome.position.set(ox, 0.39, 0);
+    d.add(mast, dome);
+  }
+
+  // 6 组机臂 + 电机 + 保护环 + 双叶桨 + 气动光盘
   const rotors = [];
   for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    const x = Math.cos(a) * 1.15;
-    const z = Math.sin(a) * 1.15;
-    const arm = new THREE.Mesh(
-      new THREE.BoxGeometry(1.15, 0.06, 0.08),
-      new THREE.MeshBasicMaterial({ color: primary })
-    );
-    arm.position.set(x * 0.5, 0.02, z * 0.5);
+    const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+    const x = Math.cos(a) * 1.45;
+    const z = Math.sin(a) * 1.45;
+
+    const arm = buildHoloSolid(new THREE.BoxGeometry(1.18, 0.08, 0.1), primary, { wallOpacity: 0.28, edgeOpacity: 0.92 });
+    arm.position.set(Math.cos(a) * 0.9, 0.02, Math.sin(a) * 0.9);
     arm.rotation.y = -a;
     d.add(arm);
 
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(0.42, 0.025, 6, 20),
-      new THREE.MeshBasicMaterial({ color: i < 2 ? accent : primary, transparent: true, opacity: 0.9 })
+    const motor = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.14, 0.15, 0.16, 12),
+      new THREE.MeshStandardMaterial({ color: 0x162834, emissive: i < 2 ? accent : primary, emissiveIntensity: 0.35, metalness: 0.6 })
     );
-    ring.rotation.x = Math.PI / 2;
-    ring.position.set(x, 0.14, z);
-    d.add(ring);
+    motor.position.set(x, 0.09, z);
+    d.add(motor);
+
+    const guard = new THREE.Mesh(
+      new THREE.TorusGeometry(0.56, 0.022, 8, 28),
+      new THREE.MeshBasicMaterial({ color: i < 2 ? accent : primary, transparent: true, opacity: 0.92 })
+    );
+    guard.rotation.x = Math.PI / 2;
+    guard.position.set(x, 0.18, z);
+    d.add(guard);
+
+    const disc = new THREE.Mesh(
+      new THREE.RingGeometry(0.08, 0.54, 24),
+      new THREE.MeshBasicMaterial({ color: i < 2 ? accent : primary, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false })
+    );
+    disc.rotation.x = -Math.PI / 2;
+    disc.position.set(x, 0.185, z);
+    d.add(disc);
 
     const blade = new THREE.Mesh(
-      new THREE.BoxGeometry(0.76, 0.02, 0.06),
-      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 })
+      new THREE.BoxGeometry(0.98, 0.018, 0.075),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.88 })
     );
-    blade.position.set(x, 0.15, z);
+    blade.position.set(x, 0.195, z);
     d.add(blade);
     rotors.push({ mesh: blade, dir: i % 2 === 0 ? 1 : -1 });
+
+    // 航行灯珠
+    const led = new THREE.Mesh(
+      new THREE.SphereGeometry(0.042, 8, 8),
+      new THREE.MeshBasicMaterial({ color: i < 2 ? 0xff4d6d : 0x1af298 })
+    );
+    led.position.set(x, -0.02, z);
+    d.add(led);
   }
+
+  // 双侧滑撬起落架
+  if (includeSkids) {
+    const skidMat = new THREE.LineBasicMaterial({ color: primary, transparent: true, opacity: 0.92 });
+    for (const s of [-1, 1]) {
+      const pts = [
+        new THREE.Vector3(s * 0.42, -0.1, 0.36),
+        new THREE.Vector3(s * 0.65, -0.62, 0.45),
+        new THREE.Vector3(s * 0.65, -0.62, -0.45),
+        new THREE.Vector3(s * 0.42, -0.1, -0.36)
+      ];
+      d.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), skidMat));
+      const rail = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.024, 0.024, 1.38, 8),
+        new THREE.MeshBasicMaterial({ color: primary })
+      );
+      rail.rotation.x = Math.PI / 2;
+      rail.position.set(s * 0.65, -0.62, 0);
+      d.add(rail);
+    }
+  }
+
+  // 可选：底部六棱相变冷链舱
+  if (includePod) {
+    const pod = buildHoloSolid(new THREE.CylinderGeometry(0.32, 0.3, 0.48, 6), accent, { wallOpacity: 0.34, edgeOpacity: 0.98 });
+    pod.position.set(0, -0.38, 0);
+    d.add(pod);
+  }
+
   d.userData.rotors = rotors;
   return d;
 }
@@ -206,11 +379,12 @@ function buildMiniHexDrone(scale, primary, accent) {
 function buildFermenterCluster(primary, accent) {
   const g = new THREE.Group();
   [-0.52, 0, 0.52].forEach((ox, i) => {
+    const h = 0.72 + (i === 1 ? 0.16 : 0);
     const tank = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.2, 0.2, 0.72 + (i === 1 ? 0.16 : 0), 16),
+      new THREE.CylinderGeometry(0.2, 0.2, h, 16),
       new THREE.MeshStandardMaterial({ color: 0xd9e8e2, emissive: primary, emissiveIntensity: 0.14, metalness: 0.55, roughness: 0.25 })
     );
-    tank.position.set(ox, 0.42 + (i === 1 ? 0.08 : 0), 0);
+    tank.position.set(ox, 0.06 + h / 2, 0);
     g.add(tank);
     const band = new THREE.Mesh(
       new THREE.TorusGeometry(0.21, 0.018, 6, 20),
@@ -223,7 +397,7 @@ function buildFermenterCluster(primary, accent) {
   return g;
 }
 
-// 微缩工业设备：移动青啤绿瓶传送带
+// 微缩工业设备：滚动青啤绿瓶传送带
 function buildBottleConveyor(primary, accent, anims) {
   const g = new THREE.Group();
   const belt = new THREE.Mesh(
@@ -244,12 +418,12 @@ function buildBottleConveyor(primary, accent, anims) {
     const b = new THREE.Group();
     const body = new THREE.Mesh(
       new THREE.CylinderGeometry(0.055, 0.06, 0.22, 10),
-      new THREE.MeshStandardMaterial({ color: 0x1af298, emissive: 0x0a7a4b, emissiveIntensity: 0.4 })
+      new THREE.MeshStandardMaterial({ color: 0x1af298, emissive: 0x0a7a4b, emissiveIntensity: 0.42 })
     );
     body.position.y = 0.11;
     const neck = new THREE.Mesh(
       new THREE.CylinderGeometry(0.024, 0.05, 0.12, 8),
-      new THREE.MeshStandardMaterial({ color: 0x1af298, emissive: 0x0a7a4b, emissiveIntensity: 0.4 })
+      new THREE.MeshStandardMaterial({ color: 0x1af298, emissive: 0x0a7a4b, emissiveIntensity: 0.42 })
     );
     neck.position.y = 0.27;
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.028, 8), new THREE.MeshBasicMaterial({ color: accent }));
@@ -269,7 +443,7 @@ function buildBottleConveyor(primary, accent, anims) {
   return g;
 }
 
-// 微缩工业设备：发光控制台 + 迷你操纵员
+// 微缩工业设备：发光控制台 + 迷你操作员
 function buildControlDesk(primary, accent) {
   const g = new THREE.Group();
   const desk = new THREE.Mesh(
@@ -286,7 +460,6 @@ function buildControlDesk(primary, accent) {
   scr.position.set(0, 0.62, -0.14);
   scr.rotation.x = -0.16;
   g.add(scr);
-  // 迷你操纵员剪影
   for (const ox of [-0.26, 0.24]) {
     const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.34, 8), new THREE.MeshBasicMaterial({ color: accent }));
     torso.position.set(ox, 0.22, 0.32);
@@ -318,111 +491,67 @@ function buildAgvCart(primary, accent, anims, zRange = 1.6, xFixed = 0) {
   return cart;
 }
 
-// 发光流体导流彩带（致敬《印刷术·大》与《造纸术·四》中从高层倾泻到工坊底座的发光滑道！）
-function buildFlowRibbon(points3D, color, width = 0.34) {
-  const curve = new THREE.CatmullRomCurve3(points3D.map((p) => new THREE.Vector3(...p)));
-  const segs = 40;
-  const pts = curve.getPoints(segs);
-  const positions = [];
-  const indices = [];
-  for (let i = 0; i <= segs; i++) {
-    const p = pts[i];
-    positions.push(p.x, p.y, p.z - width / 2);
-    positions.push(p.x, p.y, p.z + width / 2);
-    if (i < segs) {
-      const a = i * 2;
-      indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
-    }
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geo.setIndex(indices);
-  geo.computeVertexNormals();
-  const mesh = new THREE.Mesh(
-    geo,
-    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false })
-  );
-  const g = new THREE.Group();
-  g.add(mesh);
-  // 边缘亮线
-  const leftLine = new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints(pts.map((p) => new THREE.Vector3(p.x, p.y, p.z - width / 2))),
-    new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.92 })
-  );
-  const rightLine = new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints(pts.map((p) => new THREE.Vector3(p.x, p.y, p.z + width / 2))),
-    new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.65 })
-  );
-  g.add(leftLine, rightLine);
-  return { group: g, curve };
-}
-
 // 通用：带 48 格精密刻度尺的双层轴测 4 舱室工坊基座
 function buildRuledWorkshopBase(primary, secondary, tertiary, anims, { chapterId = 1 } = {}) {
   const base = new THREE.Group();
   const W = 6.6;
-  const H = 1.25;
+  const H = 1.18;
   const D = 6.2;
 
-  // 主透明玻璃外盒
-  const shell = buildGlassBox(W, H, D, primary, { wallOpacity: 0.14, edgeOpacity: 0.95, innerFloor: true, innerColor: primary });
+  const shell = buildGlassBox(W, H, D, primary, { wallOpacity: 0.11, edgeOpacity: 0.92, innerFloor: true, innerColor: primary });
   shell.position.y = H / 2;
   base.add(shell);
 
-  // 内部十字透明隔断（划出 4 间独立工坊舱室）
-  const divX = buildGlassBox(W * 0.96, H * 0.88, 0.04, primary, { wallOpacity: 0.14, edgeOpacity: 0.42 });
-  divX.position.y = H * 0.46;
-  const divZ = buildGlassBox(0.04, H * 0.88, D * 0.96, primary, { wallOpacity: 0.14, edgeOpacity: 0.42 });
-  divZ.position.y = H * 0.46;
+  // 内部十字透明隔断
+  const divX = buildGlassBox(W * 0.96, H * 0.85, 0.04, primary, { wallOpacity: 0.12, edgeOpacity: 0.38 });
+  divX.position.y = H * 0.44;
+  const divZ = buildGlassBox(0.04, H * 0.85, D * 0.96, primary, { wallOpacity: 0.12, edgeOpacity: 0.38 });
+  divZ.position.y = H * 0.44;
   base.add(divX, divZ);
 
-  // 底板精密轴测棋盘格线
   const floorGrid = new THREE.GridHelper(6.0, 12, primary, primary);
   floorGrid.scale.set(1.04, 1, 0.96);
   floorGrid.position.y = 0.04;
   floorGrid.material.transparent = true;
-  floorGrid.material.opacity = 0.24;
+  floorGrid.material.opacity = 0.22;
   base.add(floorGrid);
 
-  // 外沿标志性 48 格精密轴测刻度尺（致敬《四大发明》基座下沿！）
+  // 外沿精密刻度尺
   const tickPts = [];
   for (let i = 0; i <= 32; i++) {
     const x = -W / 2 + (i / 32) * W;
-    const len = i % 4 === 0 ? 0.36 : 0.18;
+    const len = i % 4 === 0 ? 0.38 : 0.18;
     tickPts.push(new THREE.Vector3(x, 0, D / 2 + 0.04), new THREE.Vector3(x, 0, D / 2 + 0.04 + len));
   }
   for (let i = 0; i <= 30; i++) {
     const z = -D / 2 + (i / 30) * D;
-    const len = i % 5 === 0 ? 0.36 : 0.18;
+    const len = i % 5 === 0 ? 0.38 : 0.18;
     tickPts.push(new THREE.Vector3(W / 2 + 0.04, 0, z), new THREE.Vector3(W / 2 + 0.04 + len, 0, z));
   }
   base.add(
     new THREE.LineSegments(
       new THREE.BufferGeometry().setFromPoints(tickPts),
-      new THREE.LineBasicMaterial({ color: primary, transparent: true, opacity: 0.68 })
+      new THREE.LineBasicMaterial({ color: primary, transparent: true, opacity: 0.65 })
     )
   );
 
-  // 4 间舱室内部高精细微缩场景
-  // 舱室 1（左前）：原浆发酵罐集群
+  // 四间舱室微缩设备
   const ferm = buildFermenterCluster(primary, secondary);
-  ferm.position.set(-1.65, 0.04, 1.45);
+  ferm.position.set(-1.68, 0.04, 1.52);
   base.add(ferm);
 
-  // 舱室 2（右前）：青啤绿瓶移动传送带 + AGV 小车
   const conv = buildBottleConveyor(primary, tertiary, anims);
-  conv.position.set(1.58, 0.04, 1.15);
+  conv.position.set(1.55, 0.04, 1.25);
   base.add(conv);
-  const agv = buildAgvCart(secondary, tertiary, anims, 1.5, 2.15);
+
+  const agv = buildAgvCart(secondary, tertiary, anims, 1.4, 2.2);
   agv.position.y = 0.04;
   base.add(agv);
 
-  // 舱室 3（左后）：发光远程遥测控制台
   const desk = buildControlDesk(primary, secondary);
-  desk.position.set(-1.6, 0.04, -1.55);
+  desk.position.set(-1.65, 0.04, -1.55);
   base.add(desk);
 
-  // 舱室 4（右后）：六边形无人机起降停机坪 + 微型取酒塔
   const padGroup = new THREE.Group();
   padGroup.position.set(1.65, 0.06, -1.55);
   const ring1 = new THREE.Mesh(
@@ -436,9 +565,9 @@ function buildRuledWorkshopBase(primary, secondary, tertiary, anims, { chapterId
   );
   ring2.rotation.x = -Math.PI / 2;
   padGroup.add(ring1, ring2);
-  if (chapterId === 2 || chapterId === 4) {
-    const tower = buildGlassBox(0.55, 0.85, 0.55, tertiary, { wallOpacity: 0.3, edgeOpacity: 0.95 });
-    tower.position.set(0, 0.44, 0);
+  if (chapterId === 4) {
+    const tower = buildGlassBox(0.5, 0.76, 0.5, tertiary, { wallOpacity: 0.28, edgeOpacity: 0.94 });
+    tower.position.set(0, 0.4, 0);
     padGroup.add(tower);
   }
   base.add(padGroup);
@@ -446,8 +575,8 @@ function buildRuledWorkshopBase(primary, secondary, tertiary, anims, { chapterId
   return base;
 }
 
-// 升腾啤酒泡沫微粒子 + 垂直遥测数字流柱
-function buildRisingBubbles(primary, secondary, count, anims, boxW = 5.4, boxH = 5.8) {
+// 升腾啤酒泡沫微粒
+function buildRisingBubbles(primary, secondary, count, anims, boxW = 4.6, boxH = 5.4, yStart = 0.8) {
   const pos = new Float32Array(count * 3);
   const col = new Float32Array(count * 3);
   const speed = new Float32Array(count);
@@ -456,15 +585,12 @@ function buildRisingBubbles(primary, secondary, count, anims, boxW = 5.4, boxH =
   const c3 = new THREE.Color(0xffffff);
 
   for (let i = 0; i < count; i++) {
-    const s = Math.sin(i * 12.9898) * 43758.5453;
-    const r1 = s - Math.floor(s);
-    const s2 = Math.sin(i * 78.233) * 43758.5453;
-    const r2 = s2 - Math.floor(s2);
-    const s3 = Math.sin(i * 39.425) * 43758.5453;
-    const r3 = s3 - Math.floor(s3);
-    pos[i * 3] = (r1 - 0.5) * boxW;
-    pos[i * 3 + 1] = 0.6 + r2 * boxH;
-    pos[i * 3 + 2] = (r3 - 0.5) * 2.6;
+    const r1 = (Math.sin(i * 12.9898) * 43758.5453) % 1;
+    const r2 = (Math.sin(i * 78.233) * 43758.5453) % 1;
+    const r3 = (Math.sin(i * 39.425) * 43758.5453) % 1;
+    pos[i * 3] = (Math.abs(r1) - 0.5) * boxW;
+    pos[i * 3 + 1] = yStart + Math.abs(r2) * boxH;
+    pos[i * 3 + 2] = (Math.abs(r3) - 0.5) * (boxW * 0.45);
     speed[i] = 0.35 + (i % 7) * 0.14;
     const cc = i % 3 === 0 ? c1 : i % 3 === 1 ? c2 : c3;
     col[i * 3] = cc.r;
@@ -477,7 +603,7 @@ function buildRisingBubbles(primary, secondary, count, anims, boxW = 5.4, boxH =
   const pts = new THREE.Points(
     geo,
     new THREE.PointsMaterial({
-      size: 0.15,
+      size: 0.14,
       map: DOT_TEX,
       vertexColors: true,
       transparent: true,
@@ -490,8 +616,8 @@ function buildRisingBubbles(primary, secondary, count, anims, boxW = 5.4, boxH =
     const attr = geo.attributes.position;
     const mult = 0.55 + sim.demandRatio * 0.9;
     for (let i = 0; i < count; i++) {
-      let y = attr.getY(i) + 0.012 * speed[i] * mult;
-      if (y > 0.6 + boxH) y = 0.6;
+      let y = attr.getY(i) + 0.011 * speed[i] * mult;
+      if (y > yStart + boxH) y = yStart;
       attr.setY(i, y);
     }
     attr.needsUpdate = true;
@@ -500,11 +626,11 @@ function buildRisingBubbles(primary, secondary, count, anims, boxW = 5.4, boxH =
 }
 
 // =====================================================================
-// 五大章节正轴测视觉立方体构建器
+// 五大章节主题雕塑装置（零汉字管框！全具象工业 × 低空 × 青啤三维美学）
 // =====================================================================
 
 // 00【总】：金沙滩月牙湾双层立体沙盘视觉立方体
-function buildChapter0Cube(ch, anims) {
+function buildChapter0Scene(ch, anims) {
   const root = new THREE.Group();
   const P = ch.primary;
   const S = ch.secondary;
@@ -512,384 +638,512 @@ function buildChapter0Cube(ch, anims) {
 
   root.add(buildRuledWorkshopBase(P, S, T, anims, { chapterId: 0 }));
 
-  // 中层悬浮：金沙滩月牙湾 LiDAR 地形 + 啤酒大棚透明棱柱群
-  const midSlab = buildGlassBox(6.4, 0.24, 6.0, S, { wallOpacity: 0.14, edgeOpacity: 0.85, innerFloor: true, innerColor: '#052922' });
+  // 中层悬浮：金沙滩月牙湾地形 + 浪线 + 啤酒大棚尖顶棱柱群
+  const midSlab = buildGlassBox(6.4, 0.22, 6.0, S, { wallOpacity: 0.13, edgeOpacity: 0.86, innerFloor: true, innerColor: '#052922' });
   midSlab.position.y = 2.05;
   root.add(midSlab);
 
-  // 海岸线发光弧
-  const arcPts = [];
-  for (let i = 0; i <= 40; i++) {
-    const x = -2.9 + (i / 40) * 5.8;
-    const z = Math.sin(x * 0.65) * 0.72 + 1.05;
-    arcPts.push(new THREE.Vector3(x, 2.22, z));
+  // 三重海湾月牙等高浪线
+  for (let w = 0; w < 3; w++) {
+    const arcPts = [];
+    for (let i = 0; i <= 44; i++) {
+      const x = -2.9 + (i / 44) * 5.8;
+      const z = Math.sin(x * 0.65) * 0.72 + 1.0 + w * 0.42;
+      arcPts.push(new THREE.Vector3(x, 2.19 + w * 0.02, z));
+    }
+    root.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(arcPts),
+      new THREE.LineBasicMaterial({ color: w === 0 ? P : T, transparent: true, opacity: w === 0 ? 0.95 : 0.48 })
+    ));
   }
-  root.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(arcPts), new THREE.LineBasicMaterial({ color: P })));
 
-  // 9 座啤酒大棚透明棱柱集群
+  // 啤酒城标志性大棚棱柱 + 尖顶塔 + 前置冷站母港
+  const station = buildHoloSolid(new THREE.CylinderGeometry(0.68, 0.82, 0.88, 6), S, { wallOpacity: 0.3, edgeOpacity: 0.98 });
+  station.position.set(-1.95, 2.6, -1.15);
+  root.add(station);
+
   const tents = [
-    [-1.8, -1.1, 1.0, 0.85, 0.8, S],
-    [-0.4, -1.2, 0.85, 0.7, 0.75, T],
-    [0.9, -1.0, 1.05, 0.95, 0.85, P],
-    [2.0, -0.7, 0.75, 0.65, 0.7, S],
-    [-1.2, 0.1, 0.8, 0.62, 0.65, P],
-    [0.3, 0.15, 1.15, 1.12, 0.95, S],
-    [1.65, 0.35, 0.85, 0.72, 0.72, T]
+    [-0.45, -1.25, 0.95, 0.72, 0.75, T],
+    [0.95, -1.05, 1.08, 0.94, 0.88, P],
+    [2.1, -0.68, 0.78, 0.65, 0.7, S],
+    [-1.15, 0.08, 0.84, 0.6, 0.68, P],
+    [0.3, 0.16, 1.18, 1.1, 0.96, S],
+    [1.68, 0.38, 0.85, 0.72, 0.72, T]
   ];
   tents.forEach(([x, z, w, h, d, col]) => {
-    const tBox = buildGlassBox(w, h, d, col, { wallOpacity: 0.28, edgeOpacity: 0.96 });
+    const tBox = buildGlassBox(w, h, d, col, { wallOpacity: 0.25, edgeOpacity: 0.94 });
     tBox.position.set(x, 2.18 + h / 2, z);
     root.add(tBox);
+    // 尖顶三角棱锥增添建筑识别度
+    const roof = buildHoloSolid(new THREE.ConeGeometry(Math.max(w, d) * 0.56, 0.36, 4), col, { wallOpacity: 0.24, edgeOpacity: 0.85 });
+    roof.rotation.y = Math.PI / 4;
+    roof.position.set(x, 2.18 + h + 0.18, z);
+    root.add(roof);
   });
 
-  // 上层悬浮：60–120m 静音航网框 + 12 条发光抛物线航道
-  const skyFrame = buildGlassBox(6.2, 0.1, 5.8, T, { wallOpacity: 0.08, edgeOpacity: 0.52 });
-  skyFrame.position.y = 4.45;
+  // 上层 60–120m 静音航网框
+  const skyFrame = buildGlassBox(6.2, 0.08, 5.8, T, { wallOpacity: 0.07, edgeOpacity: 0.5 });
+  skyFrame.position.y = 4.55;
   root.add(skyFrame);
 
-  // 4 根垂直透明立柱连接双层沙盘形成完整“视觉立方体”
+  // 4 根垂直透明立柱
   for (const sx of [-3.05, 3.05]) {
     for (const sz of [-2.85, 2.85]) {
-      const pLine = new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(sx, 1.25, sz), new THREE.Vector3(sx, 4.45, sz)]),
-        new THREE.LineBasicMaterial({ color: P, transparent: true, opacity: 0.48 })
-      );
-      root.add(pLine);
+      root.add(new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(sx, 1.18, sz), new THREE.Vector3(sx, 4.55, sz)]),
+        new THREE.LineBasicMaterial({ color: P, transparent: true, opacity: 0.45 })
+      ));
     }
   }
 
-  // 6 条抛物线低空闪送航道 + 动态飞行的微缩无人机
-  const start = new THREE.Vector3(-1.85, 2.85, -1.15);
+  // 8 条抛物线航道 + 动态飞行无人机群
+  const start = new THREE.Vector3(-1.95, 3.05, -1.15);
   const targets = [
-    [1.9, 2.4, 1.4], [0.8, 2.4, 1.8], [-0.8, 2.4, 1.6], [2.1, 2.5, -0.5], [0.3, 2.9, 0.15], [-2.1, 2.4, 1.2]
+    [1.9, 2.4, 1.45], [0.85, 2.4, 1.85], [-0.85, 2.4, 1.65], [2.1, 2.55, -0.55],
+    [0.3, 3.15, 0.16], [-2.1, 2.4, 1.2], [0.95, 3.0, -1.05], [1.68, 2.75, 0.38]
   ];
   targets.forEach((tp, idx) => {
     const end = new THREE.Vector3(...tp);
     const mid = start.clone().lerp(end, 0.5);
-    mid.y = 4.65 + (idx % 3) * 0.45;
+    mid.y = 4.72 + (idx % 3) * 0.42;
     const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
-    root.add(
-      new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints(curve.getPoints(36)),
-        new THREE.LineBasicMaterial({ color: idx % 2 === 0 ? P : S, transparent: true, opacity: 0.85 })
-      )
-    );
-    const dr = buildMiniHexDrone(0.28, idx % 2 === 0 ? T : S, P);
-    root.add(dr);
-    anims.push((t, sim) => {
-      const u = ((t * (0.14 + sim.demandRatio * 0.14)) + idx * 0.17) % 1;
-      dr.position.copy(curve.getPoint(u));
-      if (dr.userData.rotors) dr.userData.rotors.forEach((r) => (r.mesh.rotation.y = t * 14 * r.dir));
-    });
+    root.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(curve.getPoints(36)),
+      new THREE.LineBasicMaterial({ color: idx % 2 === 0 ? P : S, transparent: true, opacity: 0.85 })
+    ));
+    if (idx < 6) {
+      const dr = buildDetailedHexDrone(0.24, idx % 2 === 0 ? T : S, P, { includePod: true, includeSkids: false });
+      root.add(dr);
+      anims.push((t, sim) => {
+        const u = ((t * (0.14 + sim.demandRatio * 0.14)) + idx * 0.17) % 1;
+        dr.position.copy(curve.getPoint(u));
+        if (dr.userData.rotors) dr.userData.rotors.forEach((r) => (r.mesh.rotation.y = t * 14 * r.dir));
+      });
+    }
   });
 
-  // 顶层悬浮 21 齿皇冠全息主环
-  const crown = new THREE.Mesh(
-    new THREE.TorusGeometry(1.55, 0.032, 8, 21),
-    new THREE.MeshBasicMaterial({ color: P, transparent: true, opacity: 0.86 })
-  );
-  crown.rotation.x = Math.PI / 2;
-  crown.position.y = 5.45;
+  // 顶层悬浮 21 齿皇冠空域主环
+  const crown = buildCrownCap3D(1.38, 0.12, P, S);
+  crown.position.y = 5.55;
   root.add(crown);
-  anims.push((t) => { crown.rotation.z = t * 0.18; });
+  anims.push((t) => { crown.rotation.z = t * 0.22; });
 
-  root.add(buildRisingBubbles(P, S, 160, anims, 5.6, 4.8));
+  root.add(buildRisingBubbles(P, S, 170, anims, 5.4, 4.8, 1.0));
   return root;
 }
 
-// 01【瓶】：建筑化空心透明玻璃汉字【瓶】立方体（青啤翠绿）
-function buildChapter1Cube(ch, anims) {
+// 01【瓶】：巨型欧式啤酒瓶剖面 × 悬浮 21 齿金盖 × 爆炸式六棱 PCM 冷链飞舱 × 三轴陀螺环
+function buildChapter1Scene(ch, anims) {
   const root = new THREE.Group();
   const P = ch.primary;
   const S = ch.secondary;
   const T = ch.tertiary;
+
   root.add(buildRuledWorkshopBase(P, S, T, anims, { chapterId: 1 }));
 
-  // 建筑化立体汉字【瓶】= 左【并】+ 右【瓦】（高 1.25 → 6.3）
-  const d = 1.65;
-  const th = 0.56;
-  const strokes = [
-    // 并（左侧双层酿造塔）
-    [[-2.2, 5.2, 0], [-1.7, 4.4, 0]],
-    [[-0.65, 5.2, 0], [-1.05, 4.4, 0]],
-    [[-2.35, 4.15, 0], [-0.4, 4.15, 0]],
-    [[-2.45, 2.85, 0], [-0.35, 2.85, 0]],
-    [[-1.85, 4.15, 0], [-1.85, 1.35, 0]],
-    [[-0.9, 4.15, 0], [-0.9, 1.35, 0]],
-    // 瓦（右侧冷链空投廊）
-    [[0.25, 4.85, 0], [2.45, 4.85, 0]],
-    [[1.15, 4.85, 0], [0.55, 1.45, 0]],
-    [[0.35, 1.45, 0], [1.65, 1.75, 0]],
-    [[0.95, 3.65, 0], [2.2, 3.65, 0]],
-    [[2.1, 3.65, 0], [2.2, 1.6, 0]],
-    [[2.2, 1.6, 0], [2.65, 1.6, 0]]
-  ];
-  strokes.forEach(([a, b], i) => {
-    root.add(buildGlassStroke(a, b, th, d, i % 3 === 0 ? S : P, T));
+  const hero = new THREE.Group();
+  hero.position.set(0, 3.6, 0);
+  root.add(hero);
+
+  // 1. 核心巨型欧式流线青啤玻璃瓶（内含琥珀原浆液柱 + 白色泡沫冠）
+  const bottle = buildDetailedBeerBottle(1.3, P, T, { showLiquid: true, showEdges: true });
+  hero.add(bottle);
+
+  // 2. 顶部悬浮拆解的精密 21 齿皇冠金色瓶盖
+  const cap = buildCrownCap3D(0.56, 0.18, T, 0xffffff);
+  cap.position.set(0, 2.86, 0);
+  hero.add(cap);
+
+  // 3. 左右爆炸展开式六棱碳纤气凝胶 & PCM 相变冰晶护盾半壳
+  const shellGeoL = new THREE.CylinderGeometry(1.18, 1.18, 2.7, 6, 1, true, Math.PI * 0.55, Math.PI * 0.9);
+  const shellL = buildHoloSolid(shellGeoL, P, { wallOpacity: 0.14, edgeOpacity: 0.94, threshold: 8 });
+  shellL.position.set(-0.98, -0.15, 0);
+  hero.add(shellL);
+
+  const shellGeoR = new THREE.CylinderGeometry(1.18, 1.18, 2.7, 6, 1, true, -Math.PI * 0.45, Math.PI * 0.9);
+  const shellR = buildHoloSolid(shellGeoR, S, { wallOpacity: 0.12, edgeOpacity: 0.9, threshold: 8 });
+  shellR.position.set(1.02, -0.15, 0);
+  hero.add(shellR);
+
+  // 4. 爆炸展开式水平六角 PCM 相变蓄冷环（3 层不同半径凸显工程精密感）
+  const pcmTop = buildHoloSolid(new THREE.TorusGeometry(1.25, 0.06, 6, 6), 0x26c6ff, { wallOpacity: 0.28, edgeOpacity: 0.96 });
+  pcmTop.rotation.x = Math.PI / 2;
+  pcmTop.position.set(0, 0.96, 0);
+  hero.add(pcmTop);
+
+  const pcmBot = buildHoloSolid(new THREE.TorusGeometry(1.36, 0.055, 6, 6), 0x26c6ff, { wallOpacity: 0.24, edgeOpacity: 0.92 });
+  pcmBot.rotation.x = Math.PI / 2;
+  pcmBot.position.set(0, -1.25, 0);
+  hero.add(pcmBot);
+
+  // 5. 三轴陀螺阻尼减震双圆环
+  const gimbal1 = new THREE.Mesh(
+    new THREE.TorusGeometry(1.98, 0.025, 10, 72),
+    new THREE.MeshBasicMaterial({ color: P, transparent: true, opacity: 0.78 })
+  );
+  gimbal1.rotation.set(0.55, 0.2, 0.1);
+  hero.add(gimbal1);
+
+  const gimbal2 = new THREE.Mesh(
+    new THREE.TorusGeometry(2.26, 0.02, 10, 72),
+    new THREE.MeshBasicMaterial({ color: T, transparent: true, opacity: 0.72 })
+  );
+  gimbal2.rotation.set(-0.48, 0.65, 0.2);
+  hero.add(gimbal2);
+
+  // 6. 瓶底 2.4℃ NFC 激光测温扫描双环
+  const scanRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.95, 1.56, 48),
+    new THREE.MeshBasicMaterial({ color: P, transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false })
+  );
+  scanRing.rotation.x = -Math.PI / 2;
+  scanRing.position.y = -2.18;
+  hero.add(scanRing);
+
+  // 7. 瓶内升腾 CO₂ 微气泡
+  const innerBubbles = buildRisingBubbles(T, 0xffffff, 80, anims, 1.0, 2.6, 1.85);
+  root.add(innerBubbles);
+
+  // 外围轻盈环境冷雾点云
+  root.add(buildRisingBubbles(P, S, 110, anims, 5.2, 5.4, 1.0));
+
+  anims.push((t) => {
+    cap.position.y = 2.86 + Math.sin(t * 2.0) * 0.09;
+    cap.rotation.z = t * 0.36;
+    bottle.rotation.y = t * 0.18;
+    pcmTop.rotation.z = -t * 0.24;
+    pcmBot.rotation.z = t * 0.2;
+    gimbal1.rotation.z = t * 0.22;
+    gimbal2.rotation.y = -t * 0.18;
   });
 
-  // 核心彩蛋：右侧“瓦”腔体内部竖立的微缩翡翠绿青岛原浆酒瓶 + 悬浮 21 齿金盖
-  const bGroup = new THREE.Group();
-  bGroup.position.set(1.42, 2.55, 0);
-  const bBody = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.28, 0.3, 1.15, 20),
-    new THREE.MeshPhysicalMaterial({ color: 0x1af298, emissive: 0x0b7a4b, emissiveIntensity: 0.48, transparent: true, opacity: 0.72, roughness: 0.15 })
-  );
-  const bNeck = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.11, 0.25, 0.65, 16),
-    new THREE.MeshPhysicalMaterial({ color: 0x1af298, emissive: 0x0b7a4b, emissiveIntensity: 0.48, transparent: true, opacity: 0.72, roughness: 0.15 })
-  );
-  bNeck.position.y = 0.88;
-  const bCap = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.12, 21), new THREE.MeshBasicMaterial({ color: T }));
-  bCap.position.y = 1.48;
-  bGroup.add(bBody, bNeck, bCap);
-  root.add(bGroup);
-
-  // 从高层倾泻而下的琥珀原浆锁鲜发光流带
-  const { group: ribG, curve } = buildFlowRibbon(
-    [[-1.8, 4.1, 0.3], [-1.2, 3.0, 0.5], [0.2, 2.3, 0.6], [1.4, 1.5, 0.7], [1.6, 0.9, 1.1]],
-    T,
-    0.3
-  );
-  root.add(ribG);
-
-  const podDrone = buildMiniHexDrone(0.42, P, T);
-  podDrone.position.set(0.0, 5.85, 0);
-  root.add(podDrone);
-
-  anims.push((t, sim) => {
-    bCap.position.y = 1.48 + Math.sin(t * 2.2) * 0.08;
-    podDrone.position.y = 5.85 + Math.sin(t * 1.4) * 0.12;
-    podDrone.rotation.z = -(sim.windMs / 14) * 0.15;
-    if (podDrone.userData.rotors) podDrone.userData.rotors.forEach((r) => (r.mesh.rotation.y = t * 14 * r.dir));
-    // 沿滑道移动发光微泡
-    if (curve) bGroup.rotation.y = t * 0.4;
-  });
-
-  root.add(buildRisingBubbles(P, T, 150, anims, 5.0, 5.2));
   return root;
 }
 
-// 02【步】：建筑化空心透明玻璃汉字【步】立方体（深海电光科技蓝）
-function buildChapter2Cube(ch, anims) {
+// 02【步】：高精度工业六旋翼无人机 × 光纤索降双瓶冷链胶囊 × 六边形取酒微枢纽 × 人潮热力柱阵
+function buildChapter2Scene(ch, anims) {
   const root = new THREE.Group();
   const P = ch.primary;
   const S = ch.secondary;
   const T = ch.tertiary;
+
   root.add(buildRuledWorkshopBase(P, S, T, anims, { chapterId: 2 }));
 
-  // 建筑化立体汉字【步】= 上【止】+ 下【少】
-  const d = 1.7;
-  const th = 0.56;
-  const strokes = [
-    // 上部【止】
-    [[0.0, 5.65, 0], [0.0, 3.65, 0]],
-    [[0.0, 4.7, 0], [1.65, 4.7, 0]],
-    [[-1.35, 4.95, 0], [-1.35, 3.65, 0]],
-    [[-2.2, 3.65, 0], [2.2, 3.65, 0]],
-    // 下部【少】
-    [[0.0, 3.55, 0], [0.0, 2.1, 0]],
-    [[-1.4, 3.05, 0], [-2.0, 2.2, 0]],
-    [[1.35, 3.05, 0], [2.05, 2.2, 0]],
-    [[1.55, 2.55, 0], [-1.55, 1.35, 0]]
+  // 1. 悬停大型精密工业六旋翼冷链无人机
+  const mainDrone = buildDetailedHexDrone(1.38, P, T, { includePod: false, includeSkids: true });
+  mainDrone.position.set(0, 5.65, 0);
+  root.add(mainDrone);
+
+  // 下洗引导锥（超克制半透明光学导引光锥）
+  const cone = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.1, 2.05, 4.1, 32, 1, true),
+    new THREE.MeshBasicMaterial({ color: P, transparent: true, opacity: 0.075, side: THREE.DoubleSide, depthWrite: false })
+  );
+  cone.position.set(0, 3.55, 0);
+  root.add(cone);
+
+  // 2. 光纤视觉引导垂直索降缆 + 脉冲点
+  root.add(new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 5.4, 0), new THREE.Vector3(0, 2.05, 0)]),
+    new THREE.LineBasicMaterial({ color: T })
+  ));
+
+  // 正在索降的透明六棱双瓶冷链胶囊
+  const podGroup = new THREE.Group();
+  podGroup.position.set(0, 3.65, 0);
+  const podOuter = buildHoloSolid(new THREE.CylinderGeometry(0.62, 0.58, 1.15, 6), T, { wallOpacity: 0.24, edgeOpacity: 0.98 });
+  podGroup.add(podOuter);
+  // 胶囊内部并列放置两只微缩翠绿青啤瓶！
+  for (const ox of [-0.2, 0.2]) {
+    const mb = buildDetailedBeerBottle(0.28, 0x1af298, T, { showLiquid: true, showEdges: false });
+    mb.position.set(ox, 0.0, 0);
+    podGroup.add(mb);
+  }
+  const scanBox = new THREE.Mesh(
+    new THREE.TorusGeometry(0.92, 0.018, 6, 6),
+    new THREE.MeshBasicMaterial({ color: P, transparent: true, opacity: 0.85 })
+  );
+  scanBox.rotation.x = Math.PI / 2;
+  podGroup.add(scanBox);
+  root.add(podGroup);
+
+  // 3. 中部六边形沙滩智能恒温取酒微枢纽塔（坐落在底座上方）
+  const hubTower = buildHoloSolid(new THREE.CylinderGeometry(1.18, 1.48, 1.15, 6), P, { wallOpacity: 0.26, edgeOpacity: 0.96 });
+  hubTower.position.set(0, 1.76, 0);
+  root.add(hubTower);
+
+  // 靶心双层发光降落环
+  for (const [r, c] of [[0.72, T], [1.12, P], [1.58, S]]) {
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(r - 0.04, r, 48),
+      new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide, transparent: true, opacity: 0.8 })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(0, 2.36, 0);
+    root.add(ring);
+  }
+
+  // 4. 周围红珊瑚色地面人潮拥堵热力柱阵（直观反差：地面 4.2人/㎡ 梗阻 vs 空中直线跨越）
+  const crowdCoords = [
+    [-2.3, 1.2, 0.95], [-1.95, 1.85, 0.72], [-2.55, 0.35, 0.6], [-2.15, -0.4, 0.82],
+    [2.15, 1.25, 0.88], [2.48, 0.48, 1.05], [1.95, 1.9, 0.68], [2.32, -0.48, 0.76],
+    [-1.4, 2.2, 0.58], [1.38, 2.15, 0.62], [-2.25, -1.2, 0.52], [2.25, -1.25, 0.64]
   ];
-  strokes.forEach(([a, b], i) => {
-    root.add(buildGlassStroke(a, b, th, d, i % 2 === 0 ? P : S, T));
+  crowdCoords.forEach(([x, z, h]) => {
+    const bar = buildGlassBox(0.24, h, 0.24, h > 0.8 ? 0xff4d6d : T, { wallOpacity: 0.44, edgeOpacity: 0.95 });
+    bar.position.set(x, 1.18 + h / 2, z);
+    root.add(bar);
   });
 
-  // 核心彩蛋：垂直光纤索降通道 + 正在上下悬吊的冷链啤酒舱 + 顶层悬停六旋翼
-  const drone = buildMiniHexDrone(0.55, P, T);
-  drone.position.set(0.0, 6.2, 0.3);
-  root.add(drone);
-
-  const cableLine = new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 6.0, 0.3), new THREE.Vector3(0, 1.0, 0.3)]),
-    new THREE.LineBasicMaterial({ color: T })
+  // 侧面弧线航迹示意图（直飞越过人海）
+  const arc = new THREE.QuadraticBezierCurve3(
+    new THREE.Vector3(-2.6, 1.5, 0.4),
+    new THREE.Vector3(-1.35, 5.75, 0.0),
+    new THREE.Vector3(0, 5.65, 0)
   );
-  root.add(cableLine);
+  root.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(arc.getPoints(40)), new THREE.LineBasicMaterial({ color: T, transparent: true, opacity: 0.82 })));
 
-  const winchPod = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.26, 0.24, 0.56, 6),
-    new THREE.MeshStandardMaterial({ color: T, emissive: T, emissiveIntensity: 0.48 })
-  );
-  winchPod.position.set(0, 2.8, 0.3);
-  root.add(winchPod);
-
-  // 高空飞渡至微枢纽的蓝色光速滑道
-  const { group: rib } = buildFlowRibbon(
-    [[-1.9, 3.65, 0.5], [-0.4, 2.65, 0.7], [1.1, 1.75, 0.85], [1.85, 0.85, -1.1]],
-    P,
-    0.34
-  );
-  root.add(rib);
+  root.add(buildRisingBubbles(P, T, 130, anims, 5.0, 5.2, 1.1));
 
   anims.push((t, sim) => {
-    const bob = Math.sin(t * (1.2 + sim.demandRatio * 0.6)) * 1.1;
-    winchPod.position.y = 2.95 + bob;
-    drone.position.y = 6.2 + Math.sin(t * 1.3) * 0.1;
-    if (drone.userData.rotors) drone.userData.rotors.forEach((r) => (r.mesh.rotation.y = t * 16 * r.dir));
+    const sway = Math.sin(t * (1.25 + sim.demandRatio * 0.55));
+    podGroup.position.y = 3.72 + sway * 0.52;
+    scanBox.rotation.z = t * 0.6;
+    mainDrone.position.y = 5.65 + Math.sin(t * 1.1) * 0.08;
+    if (mainDrone.userData.rotors) mainDrone.userData.rotors.forEach((r) => (r.mesh.rotation.y = t * 16 * r.dir));
   });
 
-  root.add(buildRisingBubbles(P, T, 140, anims, 4.8, 5.4));
   return root;
 }
 
-// 03【青】：建筑化空心透明玻璃汉字【青】立方体（电光幻紫 × 青柠荧光绿）
-function buildChapter3Cube(ch, anims) {
+// 03【青】：0–300m 四层合规全息空域分层塔 × 灯光秀隔离穹顶 × 3D 海风流线与抗风编队
+function buildChapter3Scene(ch, anims) {
   const root = new THREE.Group();
   const P = ch.primary;
   const S = ch.secondary;
   const T = ch.tertiary;
+
   root.add(buildRuledWorkshopBase(P, S, T, anims, { chapterId: 3 }));
 
-  // 建筑化立体汉字【青】= 上【丰】分层空域 + 下【月】稳态走廊
-  const d = 1.68;
-  const th = 0.52;
-  const strokes = [
-    // 上【丰】——刚好对应四层合规垂直空域切片！
-    [[-1.85, 5.35, 0], [1.85, 5.35, 0]],
-    [[-1.45, 4.55, 0], [1.45, 4.55, 0]],
-    [[-2.35, 3.75, 0], [2.35, 3.75, 0]],
-    [[0.0, 5.85, 0], [0.0, 3.75, 0]],
-    // 下【月】
-    [[-1.35, 3.2, 0], [-1.35, 1.35, 0]],
-    [[1.35, 3.2, 0], [1.35, 1.35, 0]],
-    [[-1.35, 3.2, 0], [1.35, 3.2, 0]],
-    [[-1.35, 2.42, 0], [1.35, 2.42, 0]],
-    [[-1.35, 1.72, 0], [1.35, 1.72, 0]]
+  const towerW = 5.4;
+  const towerD = 4.6;
+  const slices = [
+    { y: 1.85, color: 0xff3d7f, op: 0.16, label: 'L1' }, // 0–30m 净空层
+    { y: 2.95, color: T, op: 0.14, label: 'L2' },        // 30–60m 索降缓冲层
+    { y: 4.12, color: P, op: 0.2, label: 'L3' },         // 60–120m 鲜啤静音走廊
+    { y: 5.32, color: 0xffb830, op: 0.14, label: 'L4' }  // 120–300m 灯光秀隔离穹顶
   ];
-  strokes.forEach(([a, b], i) => {
-    root.add(buildGlassStroke(a, b, th, d, i % 2 === 0 ? P : S, T));
+
+  // 四角垂直高度刻度导柱
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      root.add(new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(sx * towerW / 2, 1.18, sz * towerD / 2),
+          new THREE.Vector3(sx * towerW / 2, 5.7, sz * towerD / 2)
+        ]),
+        new THREE.LineBasicMaterial({ color: P, transparent: true, opacity: 0.55 })
+      ));
+    }
+  }
+
+  // 四层全息透明切片 + 精密网格
+  slices.forEach((sl, idx) => {
+    const slab = buildGlassBox(towerW, 0.08, towerD, sl.color, { wallOpacity: sl.op, edgeOpacity: 0.94 });
+    slab.position.y = sl.y;
+    root.add(slab);
+
+    const grid = new THREE.GridHelper(Math.min(towerW, towerD), 8, sl.color, sl.color);
+    grid.scale.set(towerW / Math.min(towerW, towerD), 1, towerD / Math.min(towerW, towerD));
+    grid.position.y = sl.y + 0.045;
+    grid.material.transparent = true;
+    grid.material.opacity = idx === 2 ? 0.36 : 0.16;
+    root.add(grid);
   });
 
-  // 穿行于 60–120m 走廊的青柠色海风流线簇（真实动态流动感）
+  // L1 净空层微缩城市与树冠建筑棱柱
+  [[-1.6, -0.8, 0.5], [-0.4, 0.7, 0.65], [1.2, -0.6, 0.58], [1.7, 0.9, 0.44], [-1.3, 1.0, 0.38]].forEach(([x, z, h]) => {
+    const b = buildGlassBox(0.55, h, 0.55, 0xff3d7f, { wallOpacity: 0.32, edgeOpacity: 0.88 });
+    b.position.set(x, 1.89 + h / 2, z);
+    root.add(b);
+  });
+
+  // L4 顶部灯光秀动态电子围栏半球穹顶
+  const dome = new THREE.Mesh(
+    new THREE.SphereGeometry(2.15, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color: 0xffb830, wireframe: true, transparent: true, opacity: 0.38 })
+  );
+  dome.scale.set(1.12, 0.52, 0.92);
+  dome.position.y = 5.36;
+  root.add(dome);
+
+  // 中心气象超声测风雷达立杆
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 1.65, 8), new THREE.MeshBasicMaterial({ color: S }));
+  mast.position.set(1.9, 3.7, -1.65);
+  const dish = buildHoloSolid(new THREE.ConeGeometry(0.42, 0.24, 16), S, { wallOpacity: 0.34, edgeOpacity: 0.96 });
+  dish.position.set(1.9, 4.6, -1.65);
+  dish.rotation.x = Math.PI * 0.32;
+  root.add(mast, dish);
+
+  // L3 60–120m 静音走廊内对向双航道 + 两架抗风姿态补偿无人机
+  for (const lz of [-0.9, 0.9]) {
+    root.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-2.6, 4.35, lz), new THREE.Vector3(2.6, 4.35, lz)]),
+      new THREE.LineBasicMaterial({ color: lz > 0 ? S : T })
+    ));
+  }
+  const d1 = buildDetailedHexDrone(0.56, S, P, { includePod: true, includeSkids: true });
+  d1.position.set(-0.9, 4.42, 0.9);
+  const d2 = buildDetailedHexDrone(0.5, P, S, { includePod: true, includeSkids: true });
+  d2.position.set(1.0, 4.42, -0.9);
+  root.add(d1, d2);
+
+  // 14 条青柠×冰青 3D 海陆风矢量流线簇
   const windLines = [];
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 14; i++) {
+    const y0 = 2.0 + (i / 13) * 3.55;
+    const z0 = ((i * 1.37) % 3.8) - 1.9;
     const pts = [];
-    for (let s = 0; s <= 28; s++) {
-      const t = s / 28;
-      pts.push(new THREE.Vector3(-3.1 + t * 6.2, 2.0 + i * 0.56 + Math.sin(t * Math.PI * 2 + i) * 0.22, Math.cos(t * Math.PI + i) * 1.1));
+    for (let s = 0; s <= 32; s++) {
+      const t = s / 32;
+      pts.push(new THREE.Vector3(-3.3 + t * 6.6, y0 + Math.sin(t * Math.PI * 2 + i) * 0.22, z0 + Math.cos(t * Math.PI * 1.6 + i) * 0.34));
     }
     const ln = new THREE.Line(
       new THREE.BufferGeometry().setFromPoints(pts),
-      new THREE.LineBasicMaterial({ color: i % 2 === 0 ? S : T, transparent: true, opacity: 0.72 })
+      new THREE.LineBasicMaterial({ color: i % 4 === 0 ? 0xffb830 : i % 2 === 0 ? S : T, transparent: true, opacity: i % 4 === 0 ? 0.8 : 0.48 })
     );
     root.add(ln);
     windLines.push(ln);
   }
 
-  // 紫绿双旋翼抗风飞行编队
-  const d1 = buildMiniHexDrone(0.42, S, P);
-  d1.position.set(-1.1, 4.55, 1.25);
-  const d2 = buildMiniHexDrone(0.36, P, S);
-  d2.position.set(1.2, 3.75, 1.1);
-  root.add(d1, d2);
-
-  // 贯穿上下的紫色发光流体带（致敬《印刷术·大》！）
-  const { group: rib1 } = buildFlowRibbon(
-    [[0.0, 5.3, 0.2], [-0.9, 3.7, 0.5], [-0.4, 2.4, 0.75], [0.6, 1.35, 1.0]],
-    P,
-    0.42
-  );
-  const { group: rib2 } = buildFlowRibbon(
-    [[0.2, 5.2, -0.2], [1.1, 3.6, 0.3], [1.4, 2.3, 0.65], [1.8, 1.25, 1.0]],
-    S,
-    0.34
-  );
-  root.add(rib1, rib2);
+  root.add(buildRisingBubbles(P, S, 130, anims, 5.2, 5.0, 1.2));
 
   anims.push((t, sim) => {
-    const tilt = -(sim.windMs / 13.8) * 0.26;
+    const tilt = -(sim.windMs / 13.8) * 0.28;
     d1.rotation.z = tilt;
-    d2.rotation.z = tilt * 0.85;
-    d1.position.x = -1.2 + Math.sin(t * 0.9) * 0.85;
-    d2.position.x = 1.2 + Math.cos(t * 0.85) * 0.75;
-    if (d1.userData.rotors) d1.userData.rotors.forEach((r) => (r.mesh.rotation.y = t * 14 * r.dir));
-    if (d2.userData.rotors) d2.userData.rotors.forEach((r) => (r.mesh.rotation.y = t * 14 * r.dir));
+    d2.rotation.z = -tilt * 0.82;
+    d1.position.x = -0.9 + Math.sin(t * 0.85) * 0.9;
+    d2.position.x = 1.0 + Math.cos(t * 0.8) * 0.85;
+    if (d1.userData.rotors) d1.userData.rotors.forEach((r) => (r.mesh.rotation.y = t * 15 * r.dir));
+    if (d2.userData.rotors) d2.userData.rotors.forEach((r) => (r.mesh.rotation.y = t * 15 * r.dir));
+    dome.rotation.y = t * 0.1;
+    dish.rotation.z = t * 0.6;
     windLines.forEach((ln, idx) => {
-      ln.position.x = Math.sin(t * (0.4 + sim.windMs * 0.08) + idx) * 0.22;
+      ln.position.x = Math.sin(t * (0.5 + sim.windMs * 0.08) + idx) * 0.24;
     });
   });
 
-  root.add(buildRisingBubbles(P, S, 160, anims, 5.2, 5.2));
   return root;
 }
 
-// 04【云】：建筑化空心透明玻璃汉字【云】立方体（绯红焰粉 × 微醺琥珀金）
-function buildChapter4Cube(ch, anims) {
+// 04【云】：AI 多壳层算力晶核 × 三层倾斜星轨百机蜂群 × 6 座光储换电母港 × 夜经济能量涟漪
+function buildChapter4Scene(ch, anims) {
   const root = new THREE.Group();
   const P = ch.primary;
   const S = ch.secondary;
   const T = ch.tertiary;
+
   root.add(buildRuledWorkshopBase(P, S, T, anims, { chapterId: 4 }));
 
-  // 建筑化立体汉字【云】= 双层算力云廊 + 倾斜能量中继通道
-  const d = 1.75;
-  const th = 0.6;
-  const strokes = [
-    [[-1.75, 5.3, 0], [1.75, 5.3, 0]],
-    [[-2.4, 3.85, 0], [2.4, 3.85, 0]],
-    [[0.05, 3.85, 0], [-1.75, 1.55, 0]],
-    [[-1.95, 1.55, 0], [1.85, 1.8, 0]],
-    [[1.05, 2.85, 0], [2.1, 1.5, 0]]
-  ];
-  strokes.forEach(([a, b], i) => {
-    root.add(buildGlassStroke(a, b, th, d, i % 2 === 0 ? P : S, T));
+  const coreCenter = new THREE.Vector3(0, 4.15, 0);
+
+  // 1. 多壳层 AI 蜂群算力晶核
+  const innerNucleus = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(0.76, 0),
+    new THREE.MeshPhysicalMaterial({ color: S, emissive: P, emissiveIntensity: 0.65, roughness: 0.12, metalness: 0.3 })
+  );
+  innerNucleus.position.copy(coreCenter);
+  root.add(innerNucleus);
+
+  const midCage = buildHoloSolid(new THREE.IcosahedronGeometry(1.38, 1), P, { wallOpacity: 0.1, edgeOpacity: 0.94, threshold: 1 });
+  midCage.position.copy(coreCenter);
+  root.add(midCage);
+
+  const outerCage = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.DodecahedronGeometry(1.88, 0), 1),
+    new THREE.LineBasicMaterial({ color: S, transparent: true, opacity: 0.48 })
+  );
+  outerCage.position.copy(coreCenter);
+  root.add(outerCage);
+
+  // 2. 三层交叉倾斜星轨数据环
+  const orbits = [
+    { r: 2.38, rx: 1.24, rz: 0.28, col: P },
+    { r: 2.86, rx: 1.44, rz: -0.36, col: S },
+    { r: 3.3, rx: 1.12, rz: 0.52, col: 0x26c6ff }
+  ].map((o) => {
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(o.r, 0.024, 8, 84),
+      new THREE.MeshBasicMaterial({ color: o.col, transparent: true, opacity: 0.78 })
+    );
+    ring.rotation.set(o.rx, 0, o.rz);
+    ring.position.copy(coreCenter);
+    root.add(ring);
+    return ring;
   });
 
-  // 顶部云端 AI 二十面体算力核
-  const core = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(0.62, 0),
-    new THREE.MeshBasicMaterial({ color: S, wireframe: true, transparent: true, opacity: 0.92 })
-  );
-  core.position.set(0.0, 6.25, 0.0);
-  root.add(core);
-  const coreInner = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.35, 0),
-    new THREE.MeshStandardMaterial({ color: P, emissive: P, emissiveIntensity: 0.8 })
-  );
-  coreInner.position.copy(core.position);
-  root.add(coreInner);
-
-  // 环绕双波峰能量轨道
-  const orbit1 = new THREE.Mesh(
-    new THREE.TorusGeometry(2.35, 0.025, 8, 64),
-    new THREE.MeshBasicMaterial({ color: S, transparent: true, opacity: 0.72 })
-  );
-  orbit1.rotation.set(1.22, 0, 0.2);
-  orbit1.position.y = 3.55;
-  root.add(orbit1);
-
-  // 蜂群微光点（24 架围绕云廊协同调度）
+  // 3. 24 架环绕调度的微缩蜂群光节点机
   const swarm = [];
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 24; i++) {
     const orb = new THREE.Mesh(
       new THREE.OctahedronGeometry(0.11, 0),
-      new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? S : P })
+      new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? S : i % 3 === 1 ? P : 0xffffff })
     );
     root.add(orb);
-    swarm.push({ mesh: orb, phase: (i / 16) * Math.PI * 2, r: 2.1 + (i % 3) * 0.45, y: 2.4 + (i % 4) * 0.82 });
+    swarm.push({ mesh: orb, phase: (i / 24) * Math.PI * 2, r: 2.25 + (i % 3) * 0.46, y: 3.2 + (i % 4) * 0.62 });
   }
 
-  // 从云端倾泻至夜经济底座的绯金双流带
-  const { group: rib } = buildFlowRibbon(
-    [[-1.2, 5.2, 0.3], [0.0, 3.8, 0.65], [-0.9, 2.2, 0.8], [0.8, 1.35, 1.0], [1.6, 0.85, 1.3]],
-    S,
-    0.36
-  );
-  root.add(rib);
+  // 4. 6 座环绕式六棱光储直供自动换电母港（带倾斜光伏翼板与能量光纤直连晶核）
+  for (let i = 0; i < 6; i++) {
+    const th = (i / 6) * Math.PI * 2 + Math.PI / 6;
+    const px = Math.cos(th) * 2.55;
+    const pz = Math.sin(th) * 2.2;
+    const dock = buildHoloSolid(new THREE.CylinderGeometry(0.32, 0.42, 0.56, 6), i % 2 === 0 ? S : P, { wallOpacity: 0.32, edgeOpacity: 0.96 });
+    dock.position.set(px, 1.48, pz);
+    root.add(dock);
+
+    // 迷你光伏翼板
+    const panel = new THREE.Mesh(
+      new THREE.BoxGeometry(0.48, 0.03, 0.24),
+      new THREE.MeshBasicMaterial({ color: 0x26c6ff, transparent: true, opacity: 0.72 })
+    );
+    panel.position.set(px * 1.08, 1.82, pz * 1.08);
+    panel.rotation.set(0.35, -th, 0);
+    root.add(panel);
+
+    root.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(px, 1.78, pz), coreCenter]),
+      new THREE.LineBasicMaterial({ color: i % 2 === 0 ? S : P, transparent: true, opacity: 0.56 })
+    ));
+  }
+
+  // 5. 底座上方扩散的金色夜经济能量同心涟漪
+  for (let r = 0.85; r <= 3.05; r += 0.55) {
+    const rip = new THREE.Mesh(
+      new THREE.RingGeometry(r - 0.035, r, 64),
+      new THREE.MeshBasicMaterial({ color: r < 1.8 ? P : S, transparent: true, opacity: Math.max(0.2, 0.78 - r * 0.18), side: THREE.DoubleSide })
+    );
+    rip.rotation.x = -Math.PI / 2;
+    rip.position.y = 1.21;
+    root.add(rip);
+  }
+
+  root.add(buildRisingBubbles(P, S, 160, anims, 5.2, 5.2, 1.2));
 
   anims.push((t, sim) => {
-    core.rotation.y = t * 0.65;
-    coreInner.rotation.x = -t * 0.9;
-    const spd = 0.45 + sim.demandRatio * 0.6;
+    innerNucleus.rotation.y = t * 0.65;
+    innerNucleus.rotation.x = -t * 0.42;
+    midCage.rotation.y = -t * 0.24;
+    outerCage.rotation.z = t * 0.14;
+    orbits[0].rotation.z = 0.28 + t * 0.16;
+    orbits[1].rotation.z = -0.36 - t * 0.12;
+    const spd = 0.45 + sim.demandRatio * 0.65;
     swarm.forEach((s) => {
       const a = s.phase + t * spd;
-      s.mesh.position.set(Math.cos(a) * s.r, s.y + Math.sin(a * 2) * 0.22, Math.sin(a) * s.r * 0.68);
+      s.mesh.position.set(Math.cos(a) * s.r, s.y + Math.sin(a * 2) * 0.22, Math.sin(a) * s.r * 0.82);
     });
   });
 
-  root.add(buildRisingBubbles(P, S, 180, anims, 5.2, 5.6));
   return root;
 }
 
@@ -900,28 +1154,22 @@ function buildHotspotMarkers(chapter) {
   chapter.hotspots.forEach((hs, idx) => {
     const m = new THREE.Mesh(
       new THREE.OctahedronGeometry(0.24, 0),
-      new THREE.MeshBasicMaterial({ color: idx % 2 === 0 ? chapter.secondary : chapter.primary, wireframe: false, transparent: true, opacity: 0.88 })
+      new THREE.MeshBasicMaterial({ color: idx % 2 === 0 ? chapter.secondary : chapter.primary, transparent: true, opacity: 0.9 })
     );
     m.position.set(...hs.target);
     m.userData.hotspotId = hs.id;
-    m.userData.hotspotIndex = idx;
-
     const ring = new THREE.Mesh(
-      new THREE.RingGeometry(0.32, 0.39, 24),
-      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.72, side: THREE.DoubleSide })
+      new THREE.RingGeometry(0.32, 0.4, 24),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75, side: THREE.DoubleSide })
     );
-    ring.lookAt(16, 14.5, 16);
+    ring.lookAt(16, 12.2, 16);
     m.add(ring);
-
     g.add(m);
     markers.push({ mesh: m, ring, base: new THREE.Vector3(...hs.target), idx });
   });
   return { group: g, markers };
 }
 
-/**
- * 创建正轴测视觉立方体 Three.js 引擎
- */
 export function createIsometricCubeEngine(container) {
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
@@ -936,22 +1184,19 @@ export function createIsometricCubeEngine(container) {
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-
-  // 柔和建筑感三点布光
-  scene.add(new THREE.AmbientLight(0xdbeafe, 0.85));
-  const dirKey = new THREE.DirectionalLight(0xffffff, 1.35);
+  scene.add(new THREE.AmbientLight(0xdbeafe, 0.88));
+  const dirKey = new THREE.DirectionalLight(0xffffff, 1.42);
   dirKey.position.set(12, 20, 14);
   scene.add(dirKey);
-  const dirRim = new THREE.DirectionalLight(0x88ccff, 0.9);
+  const dirRim = new THREE.DirectionalLight(0x88ccff, 0.95);
   dirRim.position.set(-14, 10, -10);
   scene.add(dirRim);
 
-  // 真·正轴测投影相机
   const camera = new THREE.OrthographicCamera(-6, 6, 6, -6, 0.1, 100);
-  const DEFAULT_CAM_POS = new THREE.Vector3(16, 12.2, 16);
-  const DEFAULT_TARGET = new THREE.Vector3(0, 2.75, 0);
+  const DEFAULT_CAM_POS = new THREE.Vector3(16, 11.8, 16);
+  const DEFAULT_TARGET = new THREE.Vector3(0, 2.95, 0);
   const DEFAULT_ZOOM = 1.0;
-  let frustumSize = 11.4;
+  let frustumSize = 11.2;
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -970,12 +1215,10 @@ export function createIsometricCubeEngine(container) {
   let activeHotspotId = null;
   let showMarkers = true;
   let currentChapter = null;
-  let currentSim = { demandRatio: 0.9, windMs: 6.5 };
+  let currentSim = { demandRatio: 0.9, windMs: 6.8 };
   let onHotspotPick = null;
   let rafId = 0;
   let running = true;
-
-  // Cinetic expo-out 平滑运镜目标态
   let camGoal = null;
 
   function resize(w, h) {
@@ -1009,11 +1252,11 @@ export function createIsometricCubeEngine(container) {
     activeAnims = [];
 
     let built;
-    if (chapter.id === 0) built = buildChapter0Cube(chapter, activeAnims);
-    else if (chapter.id === 1) built = buildChapter1Cube(chapter, activeAnims);
-    else if (chapter.id === 2) built = buildChapter2Cube(chapter, activeAnims);
-    else if (chapter.id === 3) built = buildChapter3Cube(chapter, activeAnims);
-    else built = buildChapter4Cube(chapter, activeAnims);
+    if (chapter.id === 0) built = buildChapter0Scene(chapter, activeAnims);
+    else if (chapter.id === 1) built = buildChapter1Scene(chapter, activeAnims);
+    else if (chapter.id === 2) built = buildChapter2Scene(chapter, activeAnims);
+    else if (chapter.id === 3) built = buildChapter3Scene(chapter, activeAnims);
+    else built = buildChapter4Scene(chapter, activeAnims);
 
     stageGroup.add(built);
 
@@ -1022,8 +1265,7 @@ export function createIsometricCubeEngine(container) {
     stageGroup.add(mGrp);
     activeMarkers = markers;
 
-    // 针对竖版 A3 调整正轴测视口比例，让立体汉字立方体霸气填满中腰
-    frustumSize = isPrintMode ? 10.1 : 10.6;
+    frustumSize = isPrintMode ? 10.2 : 10.7;
     resize(width, height);
     applyImmediateCamera(isPrintMode ? 1.02 : 1.0);
     renderFrame(0.8);
@@ -1032,26 +1274,16 @@ export function createIsometricCubeEngine(container) {
 
   function focusHotspot(hsId) {
     if (!currentChapter) return;
-    if (!hsId) {
-      resetCamera();
-      return;
-    }
+    if (!hsId) return resetCamera();
     const hs = currentChapter.hotspots.find((h) => h.id === hsId);
     if (!hs) return;
     activeHotspotId = hs.id;
-    camGoal = {
-      target: new THREE.Vector3(...hs.target),
-      zoom: hs.zoom || 1.48
-    };
+    camGoal = { target: new THREE.Vector3(...hs.target), zoom: hs.zoom || 1.48 };
   }
 
   function resetCamera() {
     activeHotspotId = null;
-    camGoal = {
-      target: DEFAULT_TARGET.clone(),
-      zoom: DEFAULT_ZOOM,
-      pos: DEFAULT_CAM_POS.clone()
-    };
+    camGoal = { target: DEFAULT_TARGET.clone(), zoom: DEFAULT_ZOOM, pos: DEFAULT_CAM_POS.clone() };
   }
 
   function renderFrame(t) {
@@ -1066,18 +1298,16 @@ export function createIsometricCubeEngine(container) {
     renderer.render(scene, camera);
   }
 
-  // 点击拾取 3D 舱室热点
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   let downPos = null;
   renderer.domElement.addEventListener('pointerdown', (e) => {
     downPos = { x: e.clientX, y: e.clientY };
-    camGoal = null; // 用户主动拖拽时立即让出镜头控制权
+    camGoal = null;
   });
   renderer.domElement.addEventListener('pointerup', (e) => {
     if (!downPos || !showMarkers) return;
-    const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
-    if (dist > 6) return;
+    if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
     const rect = renderer.domElement.getBoundingClientRect();
     pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -1098,7 +1328,7 @@ export function createIsometricCubeEngine(container) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     if (camGoal) {
-      const k = 1 - Math.exp(-7.2 * dt); // Cinetic expo-out 平滑阻尼
+      const k = 1 - Math.exp(-7.2 * dt);
       controls.target.lerp(camGoal.target, k);
       camera.zoom += (camGoal.zoom - camera.zoom) * k;
       if (camGoal.pos) camera.position.lerp(camGoal.pos, k);

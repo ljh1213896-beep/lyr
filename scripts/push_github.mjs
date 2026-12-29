@@ -112,7 +112,7 @@ const newTree = ghJson(['api', '-X', 'POST', `repos/${FULL}/git/trees`], {
 });
 
 const newCommit = ghJson(['api', '-X', 'POST', `repos/${FULL}/git/commits`], {
-  message: 'feat: 《瓶步青云》V2 四大发明风正轴测视觉立方体与双模交互可视化工作台',
+  message: 'refactor(3d): 移除方块汉字管框，重塑5座原创主题立体剖面雕塑装置',
   tree: newTree.sha,
   parents: [parentSha]
 });
